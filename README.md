@@ -23,6 +23,17 @@ Implemented:
 9. EXIF and HEX display toggles.
 10. JPEG or PNG export to the system album.
 11. Local reuse of signature, template, ratio, and display/export settings.
+12. Refined poster templates and a neutral editorial UI style.
+
+## Design Notes
+
+The editor uses a restrained paper-and-ink visual system so the photo and extracted colors stay dominant. The poster templates follow a few practical editorial rules:
+
+1. Keep the photo as the main visual signal.
+2. Preserve enough white or dark space for hierarchy.
+3. Use limited high-contrast typography.
+4. Keep display controls separate from export controls.
+5. Wrap EXIF metadata instead of forcing long camera/lens strings into one line.
 
 Not implemented in v0.1:
 

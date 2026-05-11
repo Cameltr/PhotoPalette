@@ -7,6 +7,8 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.text.Layout;
+import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -29,6 +31,7 @@ public class PaletteCardView extends View {
     private final Paint imagePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint palettePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint placeholderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint rulePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint bodyPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint smallPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -136,7 +139,6 @@ public class PaletteCardView extends View {
     }
 
     private void drawCard(Canvas canvas, int width, int height) {
-        canvas.drawRect(0, 0, width, height, backgroundPaint);
         float scale = width / (float) EXPORT_WIDTH;
         configureText(scale);
 
@@ -150,6 +152,13 @@ public class PaletteCardView extends View {
     }
 
     private void drawMinimal(Canvas canvas, int width, int height, float scale) {
+        backgroundPaint.setColor(Color.WHITE);
+        canvas.drawRect(0, 0, width, height, backgroundPaint);
+        titlePaint.setColor(Color.rgb(18, 18, 18));
+        bodyPaint.setColor(Color.rgb(78, 78, 78));
+        smallPaint.setColor(Color.rgb(110, 110, 110));
+        signaturePaint.setColor(Color.rgb(30, 30, 30));
+
         float margin = 72f * scale;
         float imageTop = 72f * scale;
         float paletteHeight = 72f * scale;
@@ -168,39 +177,57 @@ public class PaletteCardView extends View {
 
         String info = metadata.templateInfoText(showExif);
         if (!info.isEmpty()) {
-            drawSingleLine(canvas, info, bodyPaint, margin, titleY + 48f * scale, width - margin);
+            drawTextBlock(canvas, info, bodyPaint, margin, titleY + 22f * scale, width - margin, 2);
         }
         drawSignature(canvas, width, height, margin, scale);
     }
 
     private void drawMagazine(Canvas canvas, int width, int height, float scale) {
-        float margin = 54f * scale;
-        float gutter = 28f * scale;
-        float sideWidth = 260f * scale;
-        RectF imageRect = new RectF(margin, margin, width - margin - sideWidth - gutter, height - margin);
+        backgroundPaint.setColor(Color.rgb(18, 18, 17));
+        canvas.drawRect(0, 0, width, height, backgroundPaint);
+        titlePaint.setColor(Color.rgb(246, 242, 232));
+        bodyPaint.setColor(Color.rgb(206, 200, 188));
+        smallPaint.setColor(Color.rgb(156, 150, 140));
+        signaturePaint.setColor(Color.rgb(246, 242, 232));
+
+        float margin = 50f * scale;
+        float gutter = 34f * scale;
+        float sideWidth = Math.max(282f * scale, width * 0.28f);
+        RectF imageRect = new RectF(margin, margin + 62f * scale, width - margin - sideWidth - gutter, height - margin);
+        rulePaint.setColor(Color.rgb(246, 242, 232));
+        rulePaint.setStrokeWidth(1.4f * scale);
+        canvas.drawLine(margin, margin, width - margin, margin, rulePaint);
+        drawSingleLine(canvas, "PHOTO PALETTE / EDITORIAL", smallPaint, margin, margin + 34f * scale, width - margin);
         drawPhotoFit(canvas, imageRect);
 
         float sideLeft = width - margin - sideWidth;
-        drawSingleLine(canvas, title, titlePaint, sideLeft, margin + 44f * scale, width - margin);
+        drawTextBlock(canvas, title, titlePaint, sideLeft, margin + 70f * scale, width - margin, 3);
+        palettePaint.setColor(palette[3]);
+        canvas.drawRect(sideLeft, margin + 188f * scale, sideLeft + 52f * scale, margin + 198f * scale, palettePaint);
         String placeDate = join(metadata.place, metadata.date);
         if (!placeDate.isEmpty()) {
-            drawSingleLine(canvas, placeDate, bodyPaint, sideLeft, margin + 92f * scale, width - margin);
+            drawTextBlock(canvas, placeDate, bodyPaint, sideLeft, margin + 230f * scale, width - margin, 2);
         }
 
-        float paletteTop = margin + 138f * scale;
-        float swatchHeight = Math.min(86f * scale, (height - paletteTop - 310f * scale) / 5f);
+        float paletteTop = margin + 330f * scale;
+        float swatchHeight = Math.max(52f * scale, Math.min(78f * scale, (height - paletteTop - 330f * scale) / 5f));
         for (int i = 0; i < 5; i++) {
             palettePaint.setColor(palette[i]);
-            canvas.drawRect(sideLeft, paletteTop + i * swatchHeight, width - margin, paletteTop + (i + 1) * swatchHeight, palettePaint);
+            float top = paletteTop + i * (swatchHeight + 8f * scale);
+            canvas.drawRect(sideLeft, top, width - margin, top + swatchHeight, palettePaint);
             if (showHex) {
-                drawSingleLine(canvas, hex(palette[i]), smallPaint, sideLeft, paletteTop + (i + 1) * swatchHeight + 22f * scale, width - margin);
+                smallPaint.setColor(readableTextColor(palette[i]));
+                drawSingleLine(canvas, hex(palette[i]), smallPaint, sideLeft + 12f * scale, top + swatchHeight - 18f * scale, width - margin);
+                smallPaint.setColor(Color.rgb(156, 150, 140));
             }
         }
 
-        float infoY = height - 220f * scale;
+        float infoTop = height - 242f * scale;
+        rulePaint.setColor(Color.rgb(80, 78, 72));
+        canvas.drawLine(sideLeft, infoTop - 30f * scale, width - margin, infoTop - 30f * scale, rulePaint);
         if (showExif) {
-            drawSingleLine(canvas, metadata.deviceText(), bodyPaint, sideLeft, infoY, width - margin);
-            drawSingleLine(canvas, metadata.exposureText(), smallPaint, sideLeft, infoY + 38f * scale, width - margin);
+            float used = drawTextBlock(canvas, metadata.deviceText(), bodyPaint, sideLeft, infoTop, width - margin, 2);
+            drawTextBlock(canvas, metadata.exposureText(), smallPaint, sideLeft, infoTop + used + 10f * scale, width - margin, 3);
         }
         if (!signature.isEmpty()) {
             drawSingleLine(canvas, signature, signaturePaint, sideLeft, height - 78f * scale, width - margin);
@@ -208,23 +235,36 @@ public class PaletteCardView extends View {
     }
 
     private void drawCity(Canvas canvas, int width, int height, float scale) {
-        float margin = 70f * scale;
-        String heading = !metadata.place.isEmpty() ? metadata.place + " Palette" : "Today's Palette";
-        drawSingleLine(canvas, emptyToDefault(title, heading), titlePaint, margin, 96f * scale, width - margin);
+        backgroundPaint.setColor(Color.rgb(241, 238, 230));
+        canvas.drawRect(0, 0, width, height, backgroundPaint);
+        titlePaint.setColor(Color.rgb(24, 28, 26));
+        bodyPaint.setColor(Color.rgb(80, 82, 76));
+        smallPaint.setColor(Color.rgb(118, 116, 105));
+        signaturePaint.setColor(Color.rgb(24, 28, 26));
 
-        float imageTop = 142f * scale;
-        float imageBottom = height - 300f * scale;
+        float margin = 68f * scale;
+        String heading = !metadata.place.isEmpty() ? metadata.place + " Palette" : "Today's Palette";
+        drawSingleLine(canvas, "CITY COLOR STUDY", smallPaint, margin, 66f * scale, width - margin);
+        drawTextBlock(canvas, emptyToDefault(title, heading), titlePaint, margin, 98f * scale, width - margin, 2);
+        palettePaint.setColor(palette[2]);
+        canvas.drawCircle(width - margin - 22f * scale, 72f * scale, 20f * scale, palettePaint);
+
+        float imageTop = 184f * scale;
+        float imageBottom = height - 320f * scale;
         if (imageBottom < imageTop + 160f * scale) {
             imageBottom = imageTop + 160f * scale;
         }
         RectF imageRect = new RectF(margin, imageTop, width - margin, imageBottom);
+        rulePaint.setColor(Color.rgb(222, 217, 207));
+        canvas.drawRect(imageRect.left - 16f * scale, imageRect.top - 16f * scale, imageRect.right + 16f * scale, imageRect.bottom + 16f * scale, rulePaint);
         drawPhotoFit(canvas, imageRect);
 
-        float paletteTop = imageRect.bottom + 42f * scale;
-        drawHorizontalPalette(canvas, margin, paletteTop, width - margin, 76f * scale, showHex, scale);
+        float paletteTop = imageRect.bottom + 46f * scale;
+        drawHorizontalPalette(canvas, margin, paletteTop, width - margin, 78f * scale, showHex, scale);
 
         float bottomY = paletteTop + (showHex ? 138f : 104f) * scale;
-        drawSingleLine(canvas, join(metadata.date, metadata.exposureText()), bodyPaint, margin, bottomY, width - margin);
+        drawTextBlock(canvas, join(metadata.date, showExif ? metadata.exposureText() : ""), bodyPaint, margin, bottomY - 28f * scale, width - margin, 2);
+        drawSingleLine(canvas, metadata.place, smallPaint, margin, height - 66f * scale, width - margin);
         drawSignature(canvas, width, height, margin, scale);
     }
 
@@ -275,6 +315,27 @@ public class PaletteCardView extends View {
         if (!safeValue.isEmpty()) {
             canvas.drawText(safeValue, left, baseline, paint);
         }
+    }
+
+    private float drawTextBlock(Canvas canvas, String value, TextPaint paint, float left, float top, float right, int maxLines) {
+        String safeValue = trim(value);
+        if (safeValue.isEmpty() || right <= left) {
+            return 0f;
+        }
+        int width = Math.max(1, Math.round(right - left));
+        StaticLayout layout = StaticLayout.Builder
+                .obtain(safeValue, 0, safeValue.length(), paint, width)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setLineSpacing(0f, 1.05f)
+                .setIncludePad(false)
+                .setMaxLines(maxLines)
+                .setEllipsize(TextUtils.TruncateAt.END)
+                .build();
+        canvas.save();
+        canvas.translate(left, top);
+        layout.draw(canvas);
+        canvas.restore();
+        return layout.getHeight();
     }
 
     private void configureText(float scale) {
@@ -338,6 +399,11 @@ public class PaletteCardView extends View {
 
     private static String hex(int color) {
         return String.format("#%06X", 0xFFFFFF & color);
+    }
+
+    private static int readableTextColor(int backgroundColor) {
+        int luminance = Math.round(Color.red(backgroundColor) * 0.299f + Color.green(backgroundColor) * 0.587f + Color.blue(backgroundColor) * 0.114f);
+        return luminance > 145 ? Color.rgb(25, 25, 25) : Color.WHITE;
     }
 
     private int dp(int value) {

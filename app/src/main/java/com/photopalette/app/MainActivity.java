@@ -9,6 +9,8 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -20,7 +22,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -57,6 +58,10 @@ public class MainActivity extends Activity {
     private Button ratio34Button;
     private Button ratio11Button;
     private Button ratio916Button;
+    private Button displayExifButton;
+    private Button displayHexButton;
+    private Button exportJpegButton;
+    private Button exportPngButton;
     private Button exportButton;
     private String currentMetadataText = "";
     private PhotoMetadata currentMetadata = new PhotoMetadata("", "", "", "", "", "", "", "");
@@ -94,21 +99,21 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(dp(28), dp(56), dp(28), dp(32));
-        root.setBackgroundColor(0xFFFFFFFF);
+        root.setBackgroundColor(0xFF121210);
         setContentView(root);
 
         TextView title = new TextView(this);
         title.setText("PhotoPalette");
         title.setTextSize(34);
-        title.setTextColor(0xFF111111);
+        title.setTextColor(0xFFF5F0E6);
         title.setGravity(Gravity.CENTER);
-        title.setTypeface(null, 1);
+        title.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         root.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView subtitle = new TextView(this);
         subtitle.setText("把照片生成一张色彩作品卡");
         subtitle.setTextSize(17);
-        subtitle.setTextColor(0xFF555555);
+        subtitle.setTextColor(0xFFBDB6A9);
         subtitle.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         subtitleParams.topMargin = dp(10);
@@ -121,13 +126,15 @@ public class MainActivity extends Activity {
         pickButton.setAllCaps(false);
         pickButton.setText("选择照片");
         pickButton.setTextSize(17);
+        pickButton.setTextColor(0xFF121210);
+        pickButton.setBackground(pill(0xFFF5F0E6, 0, 0, dp(26)));
         pickButton.setOnClickListener(v -> openImagePicker());
         root.addView(pickButton, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
 
         TextView privacy = new TextView(this);
         privacy.setText("照片仅在本地处理，不会上传到服务器。");
         privacy.setTextSize(13);
-        privacy.setTextColor(0xFF777777);
+        privacy.setTextColor(0xFF8E887D);
         privacy.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams privacyParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         privacyParams.topMargin = dp(18);
@@ -225,11 +232,11 @@ public class MainActivity extends Activity {
 
         ScrollView scrollView = new ScrollView(this);
         scrollView.setFillViewport(true);
-        scrollView.setBackgroundColor(0xFFF5F5F5);
+        scrollView.setBackgroundColor(0xFFEAE5DC);
 
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(28), dp(18), dp(24));
+        root.setPadding(dp(18), dp(26), dp(18), dp(24));
         scrollView.addView(root, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(scrollView);
 
@@ -241,6 +248,8 @@ public class MainActivity extends Activity {
         Button backButton = new Button(this);
         backButton.setAllCaps(false);
         backButton.setText("返回");
+        backButton.setTextColor(0xFFEEE8DC);
+        backButton.setBackground(pill(0xFF1E1E1B, 0, 0, dp(18)));
         backButton.setOnClickListener(v -> showHome());
         topBar.addView(backButton, new LinearLayout.LayoutParams(dp(88), dp(44)));
 
@@ -248,7 +257,7 @@ public class MainActivity extends Activity {
         editTitle.setText("编辑作品卡");
         editTitle.setTextColor(0xFF111111);
         editTitle.setTextSize(20);
-        editTitle.setTypeface(null, 1);
+        editTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         editTitle.setGravity(Gravity.CENTER);
         topBar.addView(editTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
@@ -277,12 +286,15 @@ public class MainActivity extends Activity {
         addTemplateControls();
         addRatioControls();
         addDisplayControls();
+        addExportControls();
 
         metadataView = new TextView(this);
         metadataView.setText(metadataSummary());
         metadataView.setTextSize(13);
-        metadataView.setTextColor(0xFF666666);
-        metadataView.setPadding(dp(4), dp(10), dp(4), 0);
+        metadataView.setTextColor(0xFF5C574F);
+        metadataView.setLineSpacing(dp(2), 1.0f);
+        metadataView.setPadding(dp(14), dp(12), dp(14), dp(12));
+        metadataView.setBackground(pill(0xFFF3EFE7, 0xFFD8D1C5, 1, dp(12)));
         root.addView(metadataView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextWatcher watcher = new SimpleWatcher() {
@@ -299,6 +311,9 @@ public class MainActivity extends Activity {
         exportButton.setAllCaps(false);
         updateExportButton();
         exportButton.setTextSize(16);
+        exportButton.setTextColor(0xFFF5F0E6);
+        exportButton.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        exportButton.setBackground(pill(0xFF151512, 0, 0, dp(18)));
         exportButton.setOnClickListener(v -> exportCard());
         LinearLayout.LayoutParams exportParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
         exportParams.topMargin = dp(18);
@@ -334,41 +349,46 @@ public class MainActivity extends Activity {
     }
 
     private void addDisplayControls() {
-        addSectionTitle("显示与导出");
+        addSectionTitle("显示");
         LinearLayout row = createRow();
-        CheckBox exifBox = new CheckBox(this);
-        exifBox.setText("EXIF");
-        exifBox.setChecked(showExif);
-        exifBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            showExif = isChecked;
+        displayExifButton = optionButton("EXIF 参数", showExif, v -> {
+            showExif = !showExif;
             preferences.edit().putBoolean("showExif", showExif).apply();
             if (cardView != null) {
                 cardView.setShowExif(showExif);
             }
+            refreshOptionLabels();
         });
-        row.addView(exifBox, new LinearLayout.LayoutParams(0, dp(48), 1));
-
-        CheckBox hexBox = new CheckBox(this);
-        hexBox.setText("HEX");
-        hexBox.setChecked(showHex);
-        hexBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            showHex = isChecked;
+        displayHexButton = optionButton("HEX 色值", showHex, v -> {
+            showHex = !showHex;
             preferences.edit().putBoolean("showHex", showHex).apply();
             if (cardView != null) {
                 cardView.setShowHex(showHex);
             }
+            refreshOptionLabels();
         });
-        row.addView(hexBox, new LinearLayout.LayoutParams(0, dp(48), 1));
+        row.addView(displayExifButton);
+        row.addView(displayHexButton);
+        root.addView(row);
+    }
 
-        CheckBox pngBox = new CheckBox(this);
-        pngBox.setText("PNG");
-        pngBox.setChecked(exportPng);
-        pngBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            exportPng = isChecked;
+    private void addExportControls() {
+        addSectionTitle("导出");
+        LinearLayout row = createRow();
+        exportJpegButton = optionButton("JPEG", !exportPng, v -> {
+            exportPng = false;
             preferences.edit().putBoolean("exportPng", exportPng).apply();
             updateExportButton();
+            refreshOptionLabels();
         });
-        row.addView(pngBox, new LinearLayout.LayoutParams(0, dp(48), 1));
+        exportPngButton = optionButton("PNG", exportPng, v -> {
+            exportPng = true;
+            preferences.edit().putBoolean("exportPng", exportPng).apply();
+            updateExportButton();
+            refreshOptionLabels();
+        });
+        row.addView(exportJpegButton);
+        row.addView(exportPngButton);
         root.addView(row);
     }
 
@@ -377,7 +397,7 @@ public class MainActivity extends Activity {
         title.setText(value);
         title.setTextColor(0xFF222222);
         title.setTextSize(15);
-        title.setTypeface(null, 1);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.topMargin = dp(18);
         root.addView(title, params);
@@ -395,6 +415,8 @@ public class MainActivity extends Activity {
         button.setAllCaps(false);
         button.setText(selected ? "✓ " + text : text);
         button.setTextSize(13);
+        button.setTextColor(selected ? 0xFFF4EFE6 : 0xFF2C2A26);
+        button.setBackground(pill(selected ? 0xFF20201D : 0xFFF7F3EC, 0xFFD8D1C5, 1, dp(18)));
         button.setOnClickListener(listener);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(44), 1);
         params.setMargins(dp(2), dp(6), dp(2), 0);
@@ -429,11 +451,17 @@ public class MainActivity extends Activity {
         setOptionText(ratio34Button, "3:4", PaletteCardView.RATIO_3_4.equals(currentRatioId));
         setOptionText(ratio11Button, "1:1", PaletteCardView.RATIO_1_1.equals(currentRatioId));
         setOptionText(ratio916Button, "9:16", PaletteCardView.RATIO_9_16.equals(currentRatioId));
+        setOptionText(displayExifButton, "EXIF 参数", showExif);
+        setOptionText(displayHexButton, "HEX 色值", showHex);
+        setOptionText(exportJpegButton, "JPEG", !exportPng);
+        setOptionText(exportPngButton, "PNG", exportPng);
     }
 
     private void setOptionText(Button button, String text, boolean selected) {
         if (button != null) {
             button.setText(selected ? "✓ " + text : text);
+            button.setTextColor(selected ? 0xFFF4EFE6 : 0xFF2C2A26);
+            button.setBackground(pill(selected ? 0xFF20201D : 0xFFF7F3EC, 0xFFD8D1C5, 1, dp(18)));
         }
     }
 
@@ -448,7 +476,10 @@ public class MainActivity extends Activity {
         input.setHint(label + "：" + hint);
         input.setSingleLine(true);
         input.setTextSize(15);
-        input.setPadding(dp(12), 0, dp(12), 0);
+        input.setTextColor(0xFF171714);
+        input.setHintTextColor(0xFF8A8478);
+        input.setPadding(dp(14), 0, dp(14), 0);
+        input.setBackground(pill(0xFFF7F3EC, 0xFFD8D1C5, 1, dp(14)));
         return input;
     }
 
@@ -574,6 +605,16 @@ public class MainActivity extends Activity {
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private GradientDrawable pill(int fillColor, int strokeColor, int strokeWidthDp, int radiusPx) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(fillColor);
+        drawable.setCornerRadius(radiusPx);
+        if (strokeWidthDp > 0) {
+            drawable.setStroke(dp(strokeWidthDp), strokeColor);
+        }
+        return drawable;
     }
 
     private abstract static class SimpleWatcher implements TextWatcher {
