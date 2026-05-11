@@ -1,6 +1,6 @@
 # GitHub 同步说明
 
-当前本地仓库已经完成首次提交。
+当前本地仓库已经完成提交，并已将提交作者邮箱改为 GitHub noreply。
 
 ## 本地仓库状态
 
@@ -11,7 +11,7 @@ git log --oneline -1
 当前提交：
 
 ```text
-bbdb656 Initial Android v0.1 prototype
+eefcbbb Preserve photo ratio and read EXIF metadata
 ```
 
 ## 创建 GitHub 仓库并推送
@@ -22,22 +22,28 @@ bbdb656 Initial Android v0.1 prototype
 gh repo create photopalette --private --source=. --remote=origin --push
 ```
 
-如果已在 GitHub 网页上创建空仓库，例如 `OWNER/photopalette`：
+当前远端仓库：
+
+```text
+git@github.com:Cameltr/PhotoPalette.git
+```
+
+如果需要重新配置远端：
 
 ```bash
-git remote add origin git@github.com:OWNER/photopalette.git
+git remote set-url origin git@github.com:Cameltr/PhotoPalette.git
 git branch -M main
 git push -u origin main
 ```
 
-也可以使用 HTTPS：
+也可以使用 HTTPS，但需要先配置 GitHub token 或登录 GitHub CLI：
 
 ```bash
-git remote add origin https://github.com/OWNER/photopalette.git
+git remote set-url origin https://github.com/Cameltr/PhotoPalette.git
 git branch -M main
 git push -u origin main
 ```
 
 ## 当前限制
 
-当前环境没有可用的 `gh` CLI；已安装的 GitHub 插件只提供已有仓库的文件、分支、PR、Issue 操作，没有新建仓库接口。因此需要提供一个已存在的 GitHub 仓库地址，或在本机安装并登录 `gh` 后再执行创建与推送。
+当前环境没有可用的 `gh` CLI；GitHub 插件可以读取仓库，但 contents 写入接口返回 403。SSH 推送需要把本机个人 SSH 公钥添加到 GitHub。
