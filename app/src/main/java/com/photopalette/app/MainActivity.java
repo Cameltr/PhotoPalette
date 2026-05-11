@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -19,6 +20,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -39,6 +41,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private static final int REQUEST_PICK_IMAGE = 1001;
     private static final int REQUEST_WRITE_STORAGE = 1002;
+    private static final String PREFS = "photo_palette_prefs";
 
     private LinearLayout root;
     private PaletteCardView cardView;
@@ -46,13 +49,35 @@ public class MainActivity extends Activity {
     private EditText titleInput;
     private EditText signatureInput;
     private TextView metadataView;
+    private Button minimalTemplateButton;
+    private Button magazineTemplateButton;
+    private Button cityTemplateButton;
+    private Button originalRatioButton;
+    private Button ratio45Button;
+    private Button ratio34Button;
+    private Button ratio11Button;
+    private Button ratio916Button;
+    private Button exportButton;
     private String currentMetadataText = "";
+    private PhotoMetadata currentMetadata = new PhotoMetadata("", "", "", "", "", "", "", "");
     private Bitmap currentBitmap;
     private int[] currentPalette = PaletteExtractor.FALLBACK.clone();
+    private String currentTemplateId = PaletteCardView.TEMPLATE_MINIMAL;
+    private String currentRatioId = PaletteCardView.RATIO_ORIGINAL;
+    private boolean showExif = true;
+    private boolean showHex = false;
+    private boolean exportPng = false;
+    private SharedPreferences preferences;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        preferences = getSharedPreferences(PREFS, MODE_PRIVATE);
+        currentTemplateId = preferences.getString("templateId", PaletteCardView.TEMPLATE_MINIMAL);
+        currentRatioId = preferences.getString("ratioId", PaletteCardView.RATIO_ORIGINAL);
+        showExif = preferences.getBoolean("showExif", true);
+        showHex = preferences.getBoolean("showHex", false);
+        exportPng = preferences.getBoolean("exportPng", false);
         showHome();
     }
 
@@ -195,6 +220,7 @@ public class MainActivity extends Activity {
         }
         currentBitmap = bitmap;
         currentPalette = palette == null ? PaletteExtractor.FALLBACK.clone() : palette.clone();
+        currentMetadata = metadata == null ? new PhotoMetadata("", "", "", "", "", "", "", "") : metadata;
         currentMetadataText = metadata == null ? "" : metadata.displayText();
 
         ScrollView scrollView = new ScrollView(this);
@@ -232,17 +258,28 @@ public class MainActivity extends Activity {
         cardView = new PaletteCardView(this);
         cardView.setPhoto(currentBitmap);
         cardView.setPalette(currentPalette);
+        cardView.setMetadata(currentMetadata);
+        cardView.setTemplateId(currentTemplateId);
+        cardView.setRatioId(currentRatioId);
+        cardView.setShowExif(showExif);
+        cardView.setShowHex(showHex);
         LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         cardParams.topMargin = dp(22);
         root.addView(cardView, cardParams);
 
         titleInput = createInput("标题", "PHOTO PALETTE");
         signatureInput = createInput("签名", "Taorong");
+        signatureInput.setText(preferences.getString("signature", ""));
 
         root.addView(titleInput, inputParams());
         root.addView(signatureInput, inputParams());
+
+        addTemplateControls();
+        addRatioControls();
+        addDisplayControls();
+
         metadataView = new TextView(this);
-        metadataView.setText(currentMetadataText.isEmpty() ? "未读取到地址、日期或相机型号，导出时将隐藏自动信息。" : "自动信息：" + currentMetadataText);
+        metadataView.setText(metadataSummary());
         metadataView.setTextSize(13);
         metadataView.setTextColor(0xFF666666);
         metadataView.setPadding(dp(4), dp(10), dp(4), 0);
@@ -258,14 +295,152 @@ public class MainActivity extends Activity {
         signatureInput.addTextChangedListener(watcher);
         updateCardTexts();
 
-        Button exportButton = new Button(this);
+        exportButton = new Button(this);
         exportButton.setAllCaps(false);
-        exportButton.setText("导出 JPEG 到相册");
+        updateExportButton();
         exportButton.setTextSize(16);
         exportButton.setOnClickListener(v -> exportCard());
         LinearLayout.LayoutParams exportParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
         exportParams.topMargin = dp(18);
         root.addView(exportButton, exportParams);
+    }
+
+    private void addTemplateControls() {
+        addSectionTitle("模板");
+        LinearLayout row = createRow();
+        minimalTemplateButton = optionButton("极简", PaletteCardView.TEMPLATE_MINIMAL.equals(currentTemplateId), v -> setTemplate(PaletteCardView.TEMPLATE_MINIMAL));
+        magazineTemplateButton = optionButton("杂志", PaletteCardView.TEMPLATE_MAGAZINE.equals(currentTemplateId), v -> setTemplate(PaletteCardView.TEMPLATE_MAGAZINE));
+        cityTemplateButton = optionButton("城市", PaletteCardView.TEMPLATE_CITY.equals(currentTemplateId), v -> setTemplate(PaletteCardView.TEMPLATE_CITY));
+        row.addView(minimalTemplateButton);
+        row.addView(magazineTemplateButton);
+        row.addView(cityTemplateButton);
+        root.addView(row);
+    }
+
+    private void addRatioControls() {
+        addSectionTitle("比例");
+        LinearLayout row = createRow();
+        originalRatioButton = optionButton("原图", PaletteCardView.RATIO_ORIGINAL.equals(currentRatioId), v -> setRatio(PaletteCardView.RATIO_ORIGINAL));
+        ratio45Button = optionButton("4:5", PaletteCardView.RATIO_4_5.equals(currentRatioId), v -> setRatio(PaletteCardView.RATIO_4_5));
+        ratio34Button = optionButton("3:4", PaletteCardView.RATIO_3_4.equals(currentRatioId), v -> setRatio(PaletteCardView.RATIO_3_4));
+        ratio11Button = optionButton("1:1", PaletteCardView.RATIO_1_1.equals(currentRatioId), v -> setRatio(PaletteCardView.RATIO_1_1));
+        ratio916Button = optionButton("9:16", PaletteCardView.RATIO_9_16.equals(currentRatioId), v -> setRatio(PaletteCardView.RATIO_9_16));
+        row.addView(originalRatioButton);
+        row.addView(ratio45Button);
+        row.addView(ratio34Button);
+        row.addView(ratio11Button);
+        row.addView(ratio916Button);
+        root.addView(row);
+    }
+
+    private void addDisplayControls() {
+        addSectionTitle("显示与导出");
+        LinearLayout row = createRow();
+        CheckBox exifBox = new CheckBox(this);
+        exifBox.setText("EXIF");
+        exifBox.setChecked(showExif);
+        exifBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            showExif = isChecked;
+            preferences.edit().putBoolean("showExif", showExif).apply();
+            if (cardView != null) {
+                cardView.setShowExif(showExif);
+            }
+        });
+        row.addView(exifBox, new LinearLayout.LayoutParams(0, dp(48), 1));
+
+        CheckBox hexBox = new CheckBox(this);
+        hexBox.setText("HEX");
+        hexBox.setChecked(showHex);
+        hexBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            showHex = isChecked;
+            preferences.edit().putBoolean("showHex", showHex).apply();
+            if (cardView != null) {
+                cardView.setShowHex(showHex);
+            }
+        });
+        row.addView(hexBox, new LinearLayout.LayoutParams(0, dp(48), 1));
+
+        CheckBox pngBox = new CheckBox(this);
+        pngBox.setText("PNG");
+        pngBox.setChecked(exportPng);
+        pngBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            exportPng = isChecked;
+            preferences.edit().putBoolean("exportPng", exportPng).apply();
+            updateExportButton();
+        });
+        row.addView(pngBox, new LinearLayout.LayoutParams(0, dp(48), 1));
+        root.addView(row);
+    }
+
+    private void addSectionTitle(String value) {
+        TextView title = new TextView(this);
+        title.setText(value);
+        title.setTextColor(0xFF222222);
+        title.setTextSize(15);
+        title.setTypeface(null, 1);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(18);
+        root.addView(title, params);
+    }
+
+    private LinearLayout createRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        return row;
+    }
+
+    private Button optionButton(String text, boolean selected, View.OnClickListener listener) {
+        Button button = new Button(this);
+        button.setAllCaps(false);
+        button.setText(selected ? "✓ " + text : text);
+        button.setTextSize(13);
+        button.setOnClickListener(listener);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(44), 1);
+        params.setMargins(dp(2), dp(6), dp(2), 0);
+        button.setLayoutParams(params);
+        return button;
+    }
+
+    private void setTemplate(String templateId) {
+        currentTemplateId = templateId;
+        preferences.edit().putString("templateId", templateId).apply();
+        if (cardView != null) {
+            cardView.setTemplateId(templateId);
+        }
+        refreshOptionLabels();
+    }
+
+    private void setRatio(String ratioId) {
+        currentRatioId = ratioId;
+        preferences.edit().putString("ratioId", ratioId).apply();
+        if (cardView != null) {
+            cardView.setRatioId(ratioId);
+        }
+        refreshOptionLabels();
+    }
+
+    private void refreshOptionLabels() {
+        setOptionText(minimalTemplateButton, "极简", PaletteCardView.TEMPLATE_MINIMAL.equals(currentTemplateId));
+        setOptionText(magazineTemplateButton, "杂志", PaletteCardView.TEMPLATE_MAGAZINE.equals(currentTemplateId));
+        setOptionText(cityTemplateButton, "城市", PaletteCardView.TEMPLATE_CITY.equals(currentTemplateId));
+        setOptionText(originalRatioButton, "原图", PaletteCardView.RATIO_ORIGINAL.equals(currentRatioId));
+        setOptionText(ratio45Button, "4:5", PaletteCardView.RATIO_4_5.equals(currentRatioId));
+        setOptionText(ratio34Button, "3:4", PaletteCardView.RATIO_3_4.equals(currentRatioId));
+        setOptionText(ratio11Button, "1:1", PaletteCardView.RATIO_1_1.equals(currentRatioId));
+        setOptionText(ratio916Button, "9:16", PaletteCardView.RATIO_9_16.equals(currentRatioId));
+    }
+
+    private void setOptionText(Button button, String text, boolean selected) {
+        if (button != null) {
+            button.setText(selected ? "✓ " + text : text);
+        }
+    }
+
+    private void updateExportButton() {
+        if (exportButton != null) {
+            exportButton.setText(exportPng ? "导出 PNG 到相册" : "导出 JPEG 到相册");
+        }
     }
 
     private EditText createInput(String label, String hint) {
@@ -289,9 +464,11 @@ public class MainActivity extends Activity {
         }
         cardView.setTexts(
                 titleInput == null ? "" : titleInput.getText().toString(),
-                currentMetadataText,
                 signatureInput == null ? "" : signatureInput.getText().toString()
         );
+        if (signatureInput != null) {
+            preferences.edit().putString("signature", signatureInput.getText().toString()).apply();
+        }
     }
 
     private void exportCard() {
@@ -322,7 +499,7 @@ public class MainActivity extends Activity {
             Bitmap output = null;
             try {
                 output = cardView.renderToBitmap();
-                Uri uri = saveJpeg(output);
+                Uri uri = saveImage(output);
                 runOnUiThread(() -> Toast.makeText(this, uri == null ? "导出失败，请稍后重试。" : "已保存到相册。", Toast.LENGTH_SHORT).show());
             } catch (Exception exception) {
                 runOnUiThread(() -> Toast.makeText(this, "导出失败，请稍后重试。", Toast.LENGTH_SHORT).show());
@@ -334,12 +511,16 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    private Uri saveJpeg(Bitmap bitmap) throws IOException {
-        String fileName = "PhotoPalette_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".jpg";
+    private Uri saveImage(Bitmap bitmap) throws IOException {
+        String extension = exportPng ? ".png" : ".jpg";
+        String mimeType = exportPng ? "image/png" : "image/jpeg";
+        Bitmap.CompressFormat format = exportPng ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG;
+        int quality = exportPng ? 100 : 92;
+        String fileName = "PhotoPalette_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + extension;
         if (Build.VERSION.SDK_INT >= 29) {
             ContentValues values = new ContentValues();
             values.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
-            values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            values.put(MediaStore.Images.Media.MIME_TYPE, mimeType);
             values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/PhotoPalette");
             values.put(MediaStore.Images.Media.IS_PENDING, 1);
 
@@ -348,7 +529,7 @@ public class MainActivity extends Activity {
                 return null;
             }
             try (OutputStream output = getContentResolver().openOutputStream(uri)) {
-                if (output == null || !bitmap.compress(Bitmap.CompressFormat.JPEG, 90, output)) {
+                if (output == null || !bitmap.compress(format, quality, output)) {
                     return null;
                 }
             }
@@ -364,13 +545,31 @@ public class MainActivity extends Activity {
         }
         File file = new File(directory, fileName);
         try (OutputStream output = new FileOutputStream(file)) {
-            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 90, output)) {
+            if (!bitmap.compress(format, quality, output)) {
                 return null;
             }
         }
         Intent scanIntent = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.fromFile(file));
         sendBroadcast(scanIntent);
         return Uri.fromFile(file);
+    }
+
+    private String metadataSummary() {
+        StringBuilder builder = new StringBuilder();
+        appendLine(builder, "地点/日期/相机", currentMetadata.displayText());
+        appendLine(builder, "镜头", currentMetadata.lens);
+        appendLine(builder, "参数", currentMetadata.exposureText());
+        return builder.length() == 0 ? "未读取到 EXIF 信息，模板会自动隐藏空字段。" : builder.toString();
+    }
+
+    private static void appendLine(StringBuilder builder, String label, String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return;
+        }
+        if (builder.length() > 0) {
+            builder.append('\n');
+        }
+        builder.append(label).append("：").append(value.trim());
     }
 
     private int dp(int value) {

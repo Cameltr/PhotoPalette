@@ -33,14 +33,22 @@ final class ExifMetadataReader {
                     exif.getAttribute(ExifInterface.TAG_MODEL)
             );
             String place = readPlace(context, exif);
-            return new PhotoMetadata(place, date, camera);
+            String lens = cleanup(exif.getAttribute(ExifInterface.TAG_LENS_MODEL));
+            String focalLength = formatFocalLength(exif.getAttributeDouble(ExifInterface.TAG_FOCAL_LENGTH, 0));
+            String aperture = formatAperture(exif.getAttributeDouble(ExifInterface.TAG_F_NUMBER, 0));
+            String shutter = formatShutter(exif.getAttribute(ExifInterface.TAG_EXPOSURE_TIME));
+            String iso = formatIso(firstNonEmpty(
+                    exif.getAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS),
+                    exif.getAttribute(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY)
+            ));
+            return new PhotoMetadata(place, date, camera, lens, focalLength, aperture, shutter, iso);
         } catch (Exception ignored) {
             return empty();
         }
     }
 
     private static PhotoMetadata empty() {
-        return new PhotoMetadata("", "", "");
+        return new PhotoMetadata("", "", "", "", "", "", "", "");
     }
 
     private static String readPlace(Context context, ExifInterface exif) {
@@ -107,6 +115,49 @@ final class ExifMetadataReader {
             return safeModel;
         }
         return safeMake + " " + safeModel;
+    }
+
+    private static String formatFocalLength(double value) {
+        if (value <= 0) {
+            return "";
+        }
+        if (Math.abs(value - Math.round(value)) < 0.05) {
+            return String.format(Locale.US, "%dmm", Math.round(value));
+        }
+        return String.format(Locale.US, "%.1fmm", value);
+    }
+
+    private static String formatAperture(double value) {
+        if (value <= 0) {
+            return "";
+        }
+        return String.format(Locale.US, "f/%.1f", value).replace(".0", "");
+    }
+
+    private static String formatShutter(String value) {
+        String safe = cleanup(value);
+        if (safe.isEmpty()) {
+            return "";
+        }
+        try {
+            double seconds = Double.parseDouble(safe);
+            if (seconds > 0 && seconds < 1) {
+                return "1/" + Math.round(1 / seconds) + "s";
+            }
+            if (seconds >= 1) {
+                return String.format(Locale.US, "%.1fs", seconds).replace(".0", "");
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        return safe.endsWith("s") ? safe : safe + "s";
+    }
+
+    private static String formatIso(String value) {
+        String safe = cleanup(value);
+        if (safe.isEmpty()) {
+            return "";
+        }
+        return safe.toUpperCase(Locale.US).startsWith("ISO") ? safe : "ISO " + safe;
     }
 
     private static String cleanup(String value) {

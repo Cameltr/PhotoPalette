@@ -7,26 +7,29 @@ PhotoPalette v0.1 is a minimal Android prototype based on `photopalette_app_prd_
 The current app validates the smallest product loop:
 
 ```text
-Pick one photo -> extract 5 colors -> preview a palette card matching the photo aspect ratio -> edit title/signature -> export JPEG
+Pick one photo -> extract 5 colors and EXIF -> choose template/ratio -> edit title/signature -> export JPEG or PNG
 ```
 
 Implemented:
 
 1. Native Android single Activity app.
 2. System image picker for one local photo.
-3. Minimal white-border palette card that preserves the original photo aspect ratio without cropping.
-4. Automatic 5-color extraction with fallback palette.
-5. Automatic EXIF extraction for location, shooting date, and camera model when available.
-6. Title and signature editing.
-7. JPEG export to the system album.
+3. Three MVP templates: minimal white-border, magazine sidebar, and city palette.
+4. Ratio switching: original, 4:5, 3:4, 1:1, and 9:16.
+5. Photos are fitted into the template photo area without cropping.
+6. Automatic 5-color extraction with fallback palette.
+7. Automatic EXIF extraction for location, shooting date, camera, lens, focal length, aperture, shutter, and ISO when available.
+8. Title and signature editing.
+9. EXIF and HEX display toggles.
+10. JPEG or PNG export to the system album.
+11. Local reuse of signature, template, ratio, and display/export settings.
 
 Not implemented in v0.1:
 
-1. Multiple templates.
-2. Manual export ratio switching.
-3. Full EXIF parameter display.
-4. Manual metadata editing.
-5. Login, cloud sync, marketplace, or paid features.
+1. Manual metadata editing.
+2. Manual color replacement and color sorting controls.
+3. Template gallery page and bottom navigation.
+4. Login, cloud sync, marketplace, or paid features.
 
 ## Build
 
