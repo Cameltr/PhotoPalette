@@ -1,0 +1,342 @@
+package com.photopalette.app
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.text.TextUtils
+import android.util.AttributeSet
+import android.view.View
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+class PaletteCardView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : View(context, attrs) {
+    private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val imagePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val palettePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val placeholderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(238, 238, 238) }
+    private val rulePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(18, 18, 18)
+        isFakeBoldText = true
+    }
+    private val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(78, 78, 78) }
+    private val smallPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(110, 110, 110) }
+    private val signaturePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(30, 30, 30) }
+    private val sourceRect = Rect()
+    private val destinationRect = RectF()
+
+    private var photo: Bitmap? = null
+    private var palette = PaletteExtractor.FALLBACK.copyOf()
+    private var metadata = PhotoMetadata()
+    private var title = "PHOTO PALETTE"
+    private var signature = ""
+    private var templateId = TEMPLATE_MINIMAL
+    private var ratioId = RATIO_ORIGINAL
+    private var showExif = true
+    private var showHex = false
+
+    fun setPhoto(photo: Bitmap?) {
+        this.photo = photo
+        requestLayout()
+        invalidate()
+    }
+
+    fun setPalette(palette: IntArray?) {
+        this.palette = if (palette != null && palette.size >= 5) palette.copyOf() else PaletteExtractor.FALLBACK.copyOf()
+        invalidate()
+    }
+
+    fun setMetadata(metadata: PhotoMetadata?) {
+        this.metadata = metadata ?: PhotoMetadata()
+        invalidate()
+    }
+
+    fun setTexts(title: String?, signature: String?) {
+        this.title = title?.trim()?.ifEmpty { "PHOTO PALETTE" } ?: "PHOTO PALETTE"
+        this.signature = signature?.trim().orEmpty()
+        invalidate()
+    }
+
+    fun setTemplateId(templateId: String?) {
+        this.templateId = templateId?.ifEmpty { TEMPLATE_MINIMAL } ?: TEMPLATE_MINIMAL
+        invalidate()
+    }
+
+    fun setRatioId(ratioId: String?) {
+        this.ratioId = ratioId?.ifEmpty { RATIO_ORIGINAL } ?: RATIO_ORIGINAL
+        requestLayout()
+        invalidate()
+    }
+
+    fun setShowExif(showExif: Boolean) {
+        this.showExif = showExif
+        invalidate()
+    }
+
+    fun setShowHex(showHex: Boolean) {
+        this.showHex = showHex
+        invalidate()
+    }
+
+    fun renderToBitmap(): Bitmap {
+        val exportHeight = max(1, (EXPORT_WIDTH * cardRatio()).roundToInt())
+        return Bitmap.createBitmap(EXPORT_WIDTH, exportHeight, Bitmap.Config.ARGB_8888).also {
+            drawCard(Canvas(it), EXPORT_WIDTH, exportHeight)
+        }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val availableWidth = MeasureSpec.getSize(widthMeasureSpec)
+        val width = if (availableWidth > 0) availableWidth else dp(320)
+        setMeasuredDimension(width, (width * cardRatio()).roundToInt())
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        drawCard(canvas, width, height)
+    }
+
+    private fun drawCard(canvas: Canvas, width: Int, height: Int) {
+        val scale = width / EXPORT_WIDTH.toFloat()
+        configureText(scale)
+        when (templateId) {
+            TEMPLATE_MAGAZINE -> drawMagazine(canvas, width, height, scale)
+            TEMPLATE_CITY -> drawCity(canvas, width, height, scale)
+            else -> drawMinimal(canvas, width, height, scale)
+        }
+    }
+
+    private fun drawMinimal(canvas: Canvas, width: Int, height: Int, scale: Float) {
+        backgroundPaint.color = Color.WHITE
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
+        setTextColors(0xFF121212.toInt(), 0xFF4E4E4E.toInt(), 0xFF6E6E6E.toInt(), 0xFF1E1E1E.toInt())
+
+        val margin = 72f * scale
+        val imageTop = 72f * scale
+        val paletteHeight = 72f * scale
+        var imageBottom = height - (if (showHex) 322f else 282f) * scale
+        if (imageBottom < imageTop + 160f * scale) imageBottom = imageTop + 160f * scale
+        val imageRect = RectF(margin, imageTop, width - margin, imageBottom)
+        drawPhotoFit(canvas, imageRect)
+
+        val paletteTop = imageRect.bottom + 42f * scale
+        drawHorizontalPalette(canvas, margin, paletteTop, width - margin, paletteHeight, showHex, scale)
+
+        val titleY = paletteTop + paletteHeight + (if (showHex) 88f else 62f) * scale
+        drawSingleLine(canvas, title, titlePaint, margin, titleY, width - margin)
+        val info = metadata.templateInfoText(showExif)
+        if (info.isNotEmpty()) {
+            drawTextBlock(canvas, info, bodyPaint, margin, titleY + 22f * scale, width - margin, 2)
+        }
+        drawSignature(canvas, width, height, margin, scale)
+    }
+
+    private fun drawMagazine(canvas: Canvas, width: Int, height: Int, scale: Float) {
+        backgroundPaint.color = Color.rgb(18, 18, 17)
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
+        setTextColors(0xFFF6F2E8.toInt(), 0xFFCEC8BC.toInt(), 0xFF9C968C.toInt(), 0xFFF6F2E8.toInt())
+
+        val margin = 50f * scale
+        val gutter = 34f * scale
+        val sideWidth = max(282f * scale, width * 0.28f)
+        val imageRect = RectF(margin, margin + 62f * scale, width - margin - sideWidth - gutter, height - margin)
+        rulePaint.color = Color.rgb(246, 242, 232)
+        rulePaint.strokeWidth = 1.4f * scale
+        canvas.drawLine(margin, margin, width - margin, margin, rulePaint)
+        drawSingleLine(canvas, "PHOTO PALETTE / EDITORIAL", smallPaint, margin, margin + 34f * scale, width - margin)
+        drawPhotoFit(canvas, imageRect)
+
+        val sideLeft = width - margin - sideWidth
+        drawTextBlock(canvas, title, titlePaint, sideLeft, margin + 70f * scale, width - margin, 3)
+        palettePaint.color = palette[3]
+        canvas.drawRect(sideLeft, margin + 188f * scale, sideLeft + 52f * scale, margin + 198f * scale, palettePaint)
+        PhotoMetadata.joinNonEmpty(metadata.place, metadata.date).takeIf { it.isNotEmpty() }?.let {
+            drawTextBlock(canvas, it, bodyPaint, sideLeft, margin + 230f * scale, width - margin, 2)
+        }
+
+        val paletteTop = margin + 330f * scale
+        val swatchHeight = max(52f * scale, kotlin.math.min(78f * scale, (height - paletteTop - 330f * scale) / 5f))
+        repeat(5) { index ->
+            palettePaint.color = palette[index]
+            val top = paletteTop + index * (swatchHeight + 8f * scale)
+            canvas.drawRect(sideLeft, top, width - margin, top + swatchHeight, palettePaint)
+            if (showHex) {
+                smallPaint.color = readableTextColor(palette[index])
+                drawSingleLine(canvas, hex(palette[index]), smallPaint, sideLeft + 12f * scale, top + swatchHeight - 18f * scale, width - margin)
+                smallPaint.color = Color.rgb(156, 150, 140)
+            }
+        }
+
+        val infoTop = height - 242f * scale
+        rulePaint.color = Color.rgb(80, 78, 72)
+        canvas.drawLine(sideLeft, infoTop - 30f * scale, width - margin, infoTop - 30f * scale, rulePaint)
+        if (showExif) {
+            val used = drawTextBlock(canvas, metadata.deviceText(), bodyPaint, sideLeft, infoTop, width - margin, 2)
+            drawTextBlock(canvas, metadata.exposureText(), smallPaint, sideLeft, infoTop + used + 10f * scale, width - margin, 3)
+        }
+        if (signature.isNotEmpty()) {
+            drawSingleLine(canvas, signature, signaturePaint, sideLeft, height - 78f * scale, width - margin)
+        }
+    }
+
+    private fun drawCity(canvas: Canvas, width: Int, height: Int, scale: Float) {
+        backgroundPaint.color = Color.rgb(241, 238, 230)
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
+        setTextColors(0xFF181C1A.toInt(), 0xFF50524C.toInt(), 0xFF767469.toInt(), 0xFF181C1A.toInt())
+
+        val margin = 68f * scale
+        val heading = if (metadata.place.isNotEmpty()) "${metadata.place} Palette" else "Today's Palette"
+        drawSingleLine(canvas, "CITY COLOR STUDY", smallPaint, margin, 66f * scale, width - margin)
+        drawTextBlock(canvas, title.ifEmpty { heading }, titlePaint, margin, 98f * scale, width - margin, 2)
+        palettePaint.color = palette[2]
+        canvas.drawCircle(width - margin - 22f * scale, 72f * scale, 20f * scale, palettePaint)
+
+        val imageTop = 184f * scale
+        var imageBottom = height - 320f * scale
+        if (imageBottom < imageTop + 160f * scale) imageBottom = imageTop + 160f * scale
+        val imageRect = RectF(margin, imageTop, width - margin, imageBottom)
+        rulePaint.color = Color.rgb(222, 217, 207)
+        canvas.drawRect(imageRect.left - 16f * scale, imageRect.top - 16f * scale, imageRect.right + 16f * scale, imageRect.bottom + 16f * scale, rulePaint)
+        drawPhotoFit(canvas, imageRect)
+
+        val paletteTop = imageRect.bottom + 46f * scale
+        drawHorizontalPalette(canvas, margin, paletteTop, width - margin, 78f * scale, showHex, scale)
+        val bottomY = paletteTop + (if (showHex) 138f else 104f) * scale
+        drawTextBlock(canvas, PhotoMetadata.joinNonEmpty(metadata.date, if (showExif) metadata.exposureText() else ""), bodyPaint, margin, bottomY - 28f * scale, width - margin, 2)
+        drawSingleLine(canvas, metadata.place, smallPaint, margin, height - 66f * scale, width - margin)
+        drawSignature(canvas, width, height, margin, scale)
+    }
+
+    private fun drawHorizontalPalette(canvas: Canvas, left: Float, top: Float, right: Float, height: Float, drawHex: Boolean, scale: Float) {
+        val swatchWidth = (right - left) / 5f
+        repeat(5) { index ->
+            palettePaint.color = palette[index]
+            canvas.drawRect(left + swatchWidth * index, top, left + swatchWidth * (index + 1), top + height, palettePaint)
+            if (drawHex) {
+                drawSingleLine(canvas, hex(palette[index]), smallPaint, left + swatchWidth * index, top + height + 26f * scale, left + swatchWidth * (index + 1) - 8f * scale)
+            }
+        }
+    }
+
+    private fun drawPhotoFit(canvas: Canvas, target: RectF) {
+        canvas.drawRect(target, placeholderPaint)
+        val bitmap = photo
+        if (bitmap == null || bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0) return
+        val sourceRatio = bitmap.width / bitmap.height.toFloat()
+        val targetRatio = target.width() / target.height()
+        val fitted = RectF(target)
+        if (sourceRatio > targetRatio) {
+            val fittedHeight = target.width() / sourceRatio
+            fitted.top = target.centerY() - fittedHeight / 2f
+            fitted.bottom = target.centerY() + fittedHeight / 2f
+        } else {
+            val fittedWidth = target.height() * sourceRatio
+            fitted.left = target.centerX() - fittedWidth / 2f
+            fitted.right = target.centerX() + fittedWidth / 2f
+        }
+        sourceRect.set(0, 0, bitmap.width, bitmap.height)
+        destinationRect.set(fitted)
+        canvas.drawBitmap(bitmap, sourceRect, destinationRect, imagePaint)
+    }
+
+    private fun drawSignature(canvas: Canvas, width: Int, height: Int, margin: Float, scale: Float) {
+        if (signature.isEmpty()) return
+        val safeSignature = ellipsize(signature, signaturePaint, (width - margin * 2f) * 0.62f)
+        canvas.drawText(safeSignature, width - margin - signaturePaint.measureText(safeSignature), height - 66f * scale, signaturePaint)
+    }
+
+    private fun drawSingleLine(canvas: Canvas, value: String, paint: TextPaint, left: Float, baseline: Float, right: Float) {
+        val safeValue = ellipsize(value, paint, max(0f, right - left))
+        if (safeValue.isNotEmpty()) canvas.drawText(safeValue, left, baseline, paint)
+    }
+
+    private fun drawTextBlock(canvas: Canvas, value: String, paint: TextPaint, left: Float, top: Float, right: Float, maxLines: Int): Float {
+        val safeValue = value.trim()
+        if (safeValue.isEmpty() || right <= left) return 0f
+        val layout = StaticLayout.Builder
+            .obtain(safeValue, 0, safeValue.length, paint, max(1, (right - left).roundToInt()))
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setLineSpacing(0f, 1.05f)
+            .setIncludePad(false)
+            .setMaxLines(maxLines)
+            .setEllipsize(TextUtils.TruncateAt.END)
+            .build()
+        canvas.save()
+        canvas.translate(left, top)
+        layout.draw(canvas)
+        canvas.restore()
+        return layout.height.toFloat()
+    }
+
+    private fun configureText(scale: Float) {
+        titlePaint.textSize = 38f * scale
+        bodyPaint.textSize = 27f * scale
+        smallPaint.textSize = 19f * scale
+        signaturePaint.textSize = 25f * scale
+    }
+
+    private fun setTextColors(title: Int, body: Int, small: Int, signature: Int) {
+        titlePaint.color = title
+        bodyPaint.color = body
+        smallPaint.color = small
+        signaturePaint.color = signature
+    }
+
+    private fun cardRatio(): Float {
+        return when (ratioId) {
+            RATIO_4_5 -> 5f / 4f
+            RATIO_3_4 -> 4f / 3f
+            RATIO_1_1 -> 1f
+            RATIO_9_16 -> 16f / 9f
+            else -> {
+                val imageWidthRatio = 1f - 144f / EXPORT_WIDTH
+                val fixedHeightRatio = 420f / EXPORT_WIDTH
+                fixedHeightRatio + imageWidthRatio * photoAspectHeightRatio()
+            }
+        }
+    }
+
+    private fun photoAspectHeightRatio(): Float {
+        val bitmap = photo
+        return if (bitmap == null || bitmap.isRecycled || bitmap.width <= 0) {
+            820f / 936f
+        } else {
+            bitmap.height / bitmap.width.toFloat()
+        }
+    }
+
+    private fun ellipsize(value: String, paint: TextPaint, maxWidth: Float): String {
+        return TextUtils.ellipsize(value.trim(), paint, maxWidth, TextUtils.TruncateAt.END)?.toString().orEmpty()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
+
+    companion object {
+        const val EXPORT_WIDTH = 1080
+        const val TEMPLATE_MINIMAL = "minimal_palette"
+        const val TEMPLATE_MAGAZINE = "magazine_sidebar"
+        const val TEMPLATE_CITY = "city_palette"
+        const val RATIO_ORIGINAL = "original"
+        const val RATIO_4_5 = "4:5"
+        const val RATIO_3_4 = "3:4"
+        const val RATIO_1_1 = "1:1"
+        const val RATIO_9_16 = "9:16"
+
+        private fun hex(color: Int): String = String.format("#%06X", 0xFFFFFF and color)
+
+        private fun readableTextColor(backgroundColor: Int): Int {
+            val luminance = (Color.red(backgroundColor) * 0.299f + Color.green(backgroundColor) * 0.587f + Color.blue(backgroundColor) * 0.114f).roundToInt()
+            return if (luminance > 145) Color.rgb(25, 25, 25) else Color.WHITE
+        }
+    }
+}

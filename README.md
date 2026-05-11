@@ -12,7 +12,7 @@ Pick one photo -> extract 5 colors and EXIF -> choose template/ratio -> edit tit
 
 Implemented:
 
-1. Native Android single Activity app.
+1. Native Android single Activity app written in Kotlin.
 2. System image picker for one local photo.
 3. Three MVP templates: minimal white-border, magazine sidebar, and city palette.
 4. Ratio switching: original, 4:5, 3:4, 1:1, and 9:16.
@@ -24,6 +24,18 @@ Implemented:
 10. JPEG or PNG export to the system album.
 11. Local reuse of signature, template, ratio, and display/export settings.
 12. Refined poster templates and a neutral editorial UI style.
+13. XML-based screen layout and drawable resources for easier UI iteration.
+
+## Project Structure
+
+Key implementation files:
+
+1. `app/src/main/res/layout/activity_main.xml` defines the home, loading, and editor screens.
+2. `app/src/main/res/drawable/` contains button, input, metadata, and background styles.
+3. `app/src/main/java/com/photopalette/app/MainActivity.kt` binds XML views and coordinates user flow.
+4. `app/src/main/java/com/photopalette/app/PaletteCardView.kt` renders the exportable poster canvas.
+5. `app/src/main/java/com/photopalette/app/PaletteExtractor.kt` extracts the five-color palette.
+6. `app/src/main/java/com/photopalette/app/ExifMetadataReader.kt` reads EXIF metadata.
 
 ## Design Notes
 
