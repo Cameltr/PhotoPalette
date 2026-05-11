@@ -28,7 +28,7 @@ public class PaletteCardView extends View {
     private Bitmap photo;
     private int[] palette = PaletteExtractor.FALLBACK.clone();
     private String title = "PHOTO PALETTE";
-    private String locationDate = "";
+    private String metadata = "";
     private String signature = "";
 
     public PaletteCardView(Context context) {
@@ -43,6 +43,7 @@ public class PaletteCardView extends View {
 
     void setPhoto(Bitmap photo) {
         this.photo = photo;
+        requestLayout();
         invalidate();
     }
 
@@ -55,17 +56,18 @@ public class PaletteCardView extends View {
         invalidate();
     }
 
-    void setTexts(String title, String locationDate, String signature) {
+    void setTexts(String title, String metadata, String signature) {
         this.title = emptyToDefault(title, "PHOTO PALETTE");
-        this.locationDate = trim(locationDate);
+        this.metadata = trim(metadata);
         this.signature = trim(signature);
         invalidate();
     }
 
     Bitmap renderToBitmap() {
-        Bitmap bitmap = Bitmap.createBitmap(EXPORT_WIDTH, EXPORT_HEIGHT, Bitmap.Config.ARGB_8888);
+        int exportHeight = Math.max(1, Math.round(EXPORT_WIDTH * measuredCardRatio()));
+        Bitmap bitmap = Bitmap.createBitmap(EXPORT_WIDTH, exportHeight, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
-        drawCard(canvas, EXPORT_WIDTH, EXPORT_HEIGHT);
+        drawCard(canvas, EXPORT_WIDTH, exportHeight);
         return bitmap;
     }
 
@@ -73,7 +75,7 @@ public class PaletteCardView extends View {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int availableWidth = MeasureSpec.getSize(widthMeasureSpec);
         int width = availableWidth > 0 ? availableWidth : dp(320);
-        int height = Math.round(width * 1.25f);
+        int height = Math.round(width * measuredCardRatio());
         setMeasuredDimension(width, height);
     }
 
@@ -97,11 +99,12 @@ public class PaletteCardView extends View {
         float scale = width / (float) EXPORT_WIDTH;
         float margin = 72f * scale;
         float imageTop = 72f * scale;
-        float imageHeight = 820f * scale;
+        float imageWidth = width - margin * 2f;
+        float imageHeight = imageWidth * photoAspectHeightRatio();
         destinationRect.set(margin, imageTop, width - margin, imageTop + imageHeight);
 
         if (photo != null && !photo.isRecycled()) {
-            computeCenterCrop(photo, destinationRect, sourceRect);
+            sourceRect.set(0, 0, photo.getWidth(), photo.getHeight());
             canvas.drawBitmap(photo, sourceRect, destinationRect, imagePaint);
         } else {
             Paint placeholder = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -109,7 +112,7 @@ public class PaletteCardView extends View {
             canvas.drawRect(destinationRect, placeholder);
         }
 
-        float paletteTop = 940f * scale;
+        float paletteTop = destinationRect.bottom + 48f * scale;
         float paletteHeight = 72f * scale;
         float paletteWidth = width - margin * 2f;
         float swatchWidth = paletteWidth / 5f;
@@ -129,13 +132,13 @@ public class PaletteCardView extends View {
         signaturePaint.setTextSize(25f * scale);
 
         float textWidth = width - margin * 2f;
-        float titleY = 1098f * scale;
+        float titleY = paletteTop + paletteHeight + 86f * scale;
         String safeTitle = ellipsize(title, titlePaint, textWidth);
         canvas.drawText(safeTitle, margin, titleY, titlePaint);
 
-        if (!locationDate.isEmpty()) {
-            String safeLocationDate = ellipsize(locationDate, bodyPaint, textWidth);
-            canvas.drawText(safeLocationDate, margin, titleY + 48f * scale, bodyPaint);
+        if (!metadata.isEmpty()) {
+            String safeMetadata = ellipsize(metadata, bodyPaint, textWidth);
+            canvas.drawText(safeMetadata, margin, titleY + 48f * scale, bodyPaint);
         }
 
         if (!signature.isEmpty()) {
@@ -145,21 +148,18 @@ public class PaletteCardView extends View {
         }
     }
 
-    private static void computeCenterCrop(Bitmap bitmap, RectF destination, Rect outSource) {
-        int bitmapWidth = bitmap.getWidth();
-        int bitmapHeight = bitmap.getHeight();
-        float sourceRatio = bitmapWidth / (float) bitmapHeight;
-        float destinationRatio = destination.width() / destination.height();
+    private float measuredCardRatio() {
+        float horizontalMarginRatio = 144f / EXPORT_WIDTH;
+        float imageWidthRatio = 1f - horizontalMarginRatio;
+        float fixedHeightRatio = (72f + 48f + 72f + 86f + 120f) / EXPORT_WIDTH;
+        return fixedHeightRatio + imageWidthRatio * photoAspectHeightRatio();
+    }
 
-        if (sourceRatio > destinationRatio) {
-            int cropWidth = Math.round(bitmapHeight * destinationRatio);
-            int left = (bitmapWidth - cropWidth) / 2;
-            outSource.set(left, 0, left + cropWidth, bitmapHeight);
-        } else {
-            int cropHeight = Math.round(bitmapWidth / destinationRatio);
-            int top = (bitmapHeight - cropHeight) / 2;
-            outSource.set(0, top, bitmapWidth, top + cropHeight);
+    private float photoAspectHeightRatio() {
+        if (photo == null || photo.isRecycled() || photo.getWidth() <= 0) {
+            return 820f / 936f;
         }
+        return photo.getHeight() / (float) photo.getWidth();
     }
 
     private String ellipsize(String value, TextPaint paint, float maxWidth) {

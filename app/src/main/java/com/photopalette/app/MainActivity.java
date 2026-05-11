@@ -44,8 +44,9 @@ public class MainActivity extends Activity {
     private PaletteCardView cardView;
     private ProgressBar progressBar;
     private EditText titleInput;
-    private EditText locationDateInput;
     private EditText signatureInput;
+    private TextView metadataView;
+    private String currentMetadataText = "";
     private Bitmap currentBitmap;
     private int[] currentPalette = PaletteExtractor.FALLBACK.clone();
 
@@ -142,7 +143,8 @@ public class MainActivity extends Activity {
             try {
                 Bitmap bitmap = decodeBitmap(imageUri, 2200);
                 int[] palette = PaletteExtractor.extract(bitmap);
-                runOnUiThread(() -> showEditor(bitmap, palette));
+                PhotoMetadata metadata = ExifMetadataReader.read(this, imageUri);
+                runOnUiThread(() -> showEditor(bitmap, palette, metadata));
             } catch (Exception exception) {
                 runOnUiThread(() -> {
                     Toast.makeText(this, "图片无法读取，请重新选择。", Toast.LENGTH_SHORT).show();
@@ -187,12 +189,13 @@ public class MainActivity extends Activity {
         setContentView(frame);
     }
 
-    private void showEditor(Bitmap bitmap, int[] palette) {
+    private void showEditor(Bitmap bitmap, int[] palette, PhotoMetadata metadata) {
         if (currentBitmap != null && currentBitmap != bitmap && !currentBitmap.isRecycled()) {
             currentBitmap.recycle();
         }
         currentBitmap = bitmap;
         currentPalette = palette == null ? PaletteExtractor.FALLBACK.clone() : palette.clone();
+        currentMetadataText = metadata == null ? "" : metadata.displayText();
 
         ScrollView scrollView = new ScrollView(this);
         scrollView.setFillViewport(true);
@@ -234,12 +237,16 @@ public class MainActivity extends Activity {
         root.addView(cardView, cardParams);
 
         titleInput = createInput("标题", "PHOTO PALETTE");
-        locationDateInput = createInput("地点日期", "Shanghai · 2026.05.11");
         signatureInput = createInput("签名", "Taorong");
 
         root.addView(titleInput, inputParams());
-        root.addView(locationDateInput, inputParams());
         root.addView(signatureInput, inputParams());
+        metadataView = new TextView(this);
+        metadataView.setText(currentMetadataText.isEmpty() ? "未读取到地址、日期或相机型号，导出时将隐藏自动信息。" : "自动信息：" + currentMetadataText);
+        metadataView.setTextSize(13);
+        metadataView.setTextColor(0xFF666666);
+        metadataView.setPadding(dp(4), dp(10), dp(4), 0);
+        root.addView(metadataView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextWatcher watcher = new SimpleWatcher() {
             @Override
@@ -248,7 +255,6 @@ public class MainActivity extends Activity {
             }
         };
         titleInput.addTextChangedListener(watcher);
-        locationDateInput.addTextChangedListener(watcher);
         signatureInput.addTextChangedListener(watcher);
         updateCardTexts();
 
@@ -283,7 +289,7 @@ public class MainActivity extends Activity {
         }
         cardView.setTexts(
                 titleInput == null ? "" : titleInput.getText().toString(),
-                locationDateInput == null ? "" : locationDateInput.getText().toString(),
+                currentMetadataText,
                 signatureInput == null ? "" : signatureInput.getText().toString()
         );
     }
