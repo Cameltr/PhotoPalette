@@ -143,6 +143,18 @@
                 android:layout_marginTop="14dp"
                 android:hint="签名：Taorong" />
 
+            <Button
+                android:id="@+id/reExtractPaletteButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_button_dark"
+                android:fontFamily="sans-serif-medium"
+                android:text="重新提取色票"
+                android:textAllCaps="false"
+                android:textColor="#F5F0E6"
+                android:textSize="16sp" />
+
             <TextView
                 style="@style/PhotoPaletteSectionTitle"
                 android:text="编辑选项" />
@@ -157,7 +169,8 @@
                 <Button
                     android:id="@+id/tabTemplateButton"
                     style="@style/PhotoPaletteOptionButton"
-                    android:layout_marginTop="0dp" />
+                    android:layout_marginTop="0dp"
+                    android:visibility="gone" />
 
                 <Button
                     android:id="@+id/tabRatioButton"
@@ -178,7 +191,8 @@
             <LinearLayout
                 android:id="@+id/templateRow"
                 style="@style/PhotoPaletteControlRow"
-                android:layout_marginTop="10dp">
+                android:layout_marginTop="10dp"
+                android:visibility="gone">
 
                 <Button
                     android:id="@+id/minimalTemplateButton"

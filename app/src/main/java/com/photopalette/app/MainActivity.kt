@@ -54,6 +54,7 @@ class MainActivity : Activity() {
     private lateinit var exportJpegButton: Button
     private lateinit var exportPngButton: Button
     private lateinit var exportButton: Button
+    private lateinit var reExtractPaletteButton: Button
     private lateinit var preferences: SharedPreferences
 
     private var currentMetadata = PhotoMetadata()
@@ -64,7 +65,7 @@ class MainActivity : Activity() {
     private var showExposure = true
     private var showLens = true
     private var showCamera = true
-    private var showHex = false
+    private var showHex = true
     private var exportPng = false
     private var currentOptionTab = OPTION_TAB_TEMPLATE
     private lateinit var tabTemplateButton: Button
@@ -79,16 +80,17 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         preferences = getSharedPreferences(PREFS, MODE_PRIVATE)
-        currentTemplateId = preferences.getString("templateId", PaletteCardView.TEMPLATE_MINIMAL) ?: PaletteCardView.TEMPLATE_MINIMAL
+        currentTemplateId = PaletteCardView.TEMPLATE_MINIMAL
         currentRatioId = preferences.getString("ratioId", PaletteCardView.RATIO_ORIGINAL) ?: PaletteCardView.RATIO_ORIGINAL
         // Migration: legacy single "showExif" key now maps to all three sub-toggles.
         val legacyExif = preferences.getBoolean("showExif", true)
         showExposure = preferences.getBoolean("showExposure", legacyExif)
         showLens = preferences.getBoolean("showLens", legacyExif)
         showCamera = preferences.getBoolean("showCamera", legacyExif)
-        showHex = preferences.getBoolean("showHex", false)
+        showHex = preferences.getBoolean("showHex", true)
         exportPng = preferences.getBoolean("exportPng", false)
-        currentOptionTab = preferences.getString("optionTab", OPTION_TAB_TEMPLATE) ?: OPTION_TAB_TEMPLATE
+        currentOptionTab = preferences.getString("optionTab", OPTION_TAB_RATIO) ?: OPTION_TAB_RATIO
+        if (currentOptionTab == OPTION_TAB_TEMPLATE) currentOptionTab = OPTION_TAB_RATIO
 
         setContentView(R.layout.activity_main)
         bindViews()
@@ -124,6 +126,7 @@ class MainActivity : Activity() {
         exportJpegButton = findViewById(R.id.exportJpegButton)
         exportPngButton = findViewById(R.id.exportPngButton)
         exportButton = findViewById(R.id.exportButton)
+        reExtractPaletteButton = findViewById(R.id.reExtractPaletteButton)
         tabTemplateButton = findViewById(R.id.tabTemplateButton)
         tabRatioButton = findViewById(R.id.tabRatioButton)
         tabDisplayButton = findViewById(R.id.tabDisplayButton)
@@ -141,9 +144,7 @@ class MainActivity : Activity() {
         titleInput.addTextChangedListener(textWatcher { updateCardTexts() })
         signatureInput.addTextChangedListener(textWatcher { updateCardTexts() })
 
-        minimalTemplateButton.setOnClickListener { setTemplate(PaletteCardView.TEMPLATE_MINIMAL) }
-        magazineTemplateButton.setOnClickListener { setTemplate(PaletteCardView.TEMPLATE_MAGAZINE) }
-        cityTemplateButton.setOnClickListener { setTemplate(PaletteCardView.TEMPLATE_CITY) }
+        minimalTemplateButton.setOnClickListener { setMinimalTemplate() }
         originalRatioButton.setOnClickListener { setRatio(PaletteCardView.RATIO_ORIGINAL) }
         ratio45Button.setOnClickListener { setRatio(PaletteCardView.RATIO_4_5) }
         ratio34Button.setOnClickListener { setRatio(PaletteCardView.RATIO_3_4) }
@@ -173,11 +174,11 @@ class MainActivity : Activity() {
             cardView.setShowHex(showHex)
             refreshOptionLabels()
         }
+        reExtractPaletteButton.setOnClickListener { reExtractPalette() }
         exportJpegButton.setOnClickListener { setExportPng(false) }
         exportPngButton.setOnClickListener { setExportPng(true) }
         exportButton.setOnClickListener { exportCard() }
 
-        tabTemplateButton.setOnClickListener { setOptionTab(OPTION_TAB_TEMPLATE) }
         tabRatioButton.setOnClickListener { setOptionTab(OPTION_TAB_RATIO) }
         tabDisplayButton.setOnClickListener { setOptionTab(OPTION_TAB_DISPLAY) }
         tabExportButton.setOnClickListener { setOptionTab(OPTION_TAB_EXPORT) }
@@ -289,10 +290,10 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun setTemplate(templateId: String) {
-        currentTemplateId = templateId
-        preferences.edit().putString("templateId", templateId).apply()
-        cardView.setTemplateId(templateId)
+    private fun setMinimalTemplate() {
+        currentTemplateId = PaletteCardView.TEMPLATE_MINIMAL
+        preferences.edit().putString("templateId", currentTemplateId).apply()
+        cardView.setTemplateId(currentTemplateId)
         refreshOptionLabels()
     }
 
@@ -313,6 +314,27 @@ class MainActivity : Activity() {
     private fun updateCardTexts() {
         cardView.setTexts(titleInput.text?.toString().orEmpty(), signatureInput.text?.toString().orEmpty())
         preferences.edit().putString("signature", signatureInput.text?.toString().orEmpty()).apply()
+    }
+
+    private fun reExtractPalette() {
+        val bitmap = currentBitmap
+        if (bitmap == null || bitmap.isRecycled) {
+            Toast.makeText(this, "请先选择照片。", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        reExtractPaletteButton.isEnabled = false
+        reExtractPaletteButton.text = "正在提取..."
+        thread {
+            val palette = PaletteExtractor.extract(bitmap)
+            runOnUiThread {
+                currentPalette = palette.copyOf()
+                cardView.setPalette(currentPalette)
+                reExtractPaletteButton.isEnabled = true
+                reExtractPaletteButton.text = "重新提取色票"
+                Toast.makeText(this, "色票已更新。", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun refreshOptionLabels() {
@@ -344,7 +366,7 @@ class MainActivity : Activity() {
     }
 
     private fun applyOptionTab() {
-        templateRow.visibility = if (currentOptionTab == OPTION_TAB_TEMPLATE) View.VISIBLE else View.GONE
+        templateRow.visibility = View.GONE
         ratioRow.visibility = if (currentOptionTab == OPTION_TAB_RATIO) View.VISIBLE else View.GONE
         displayRow.visibility = if (currentOptionTab == OPTION_TAB_DISPLAY) View.VISIBLE else View.GONE
         exportRow.visibility = if (currentOptionTab == OPTION_TAB_EXPORT) View.VISIBLE else View.GONE
