@@ -1,3 +1,8 @@
+---
+name: technical-review
+description: Use when the user asks for a technical review, architecture review, implementation plan review, risk assessment, design critique, or compatibility and maintainability assessment.
+---
+
 # Technical Review
 
 Use this skill when the user asks for a technical review, architecture review, implementation plan review, risk assessment, or design critique.
@@ -46,4 +51,3 @@ Approve / Approve with changes / Needs revision
 - Do not block on stylistic preferences.
 - Cite files and lines when possible.
 - Do not recommend abstractions unless they remove real complexity.
-

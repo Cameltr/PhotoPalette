@@ -12,29 +12,57 @@
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingStart="28dp"
-        android:paddingTop="56dp"
+        android:paddingTop="52dp"
         android:paddingEnd="28dp"
         android:paddingBottom="32dp">
+
+        <TextView
+            android:id="@+id/homeKicker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="COLOR LAB"
+            android:textColor="#7BDCF6"
+            android:textSize="12sp" />
+
+        <FrameLayout
+            android:id="@+id/homeLensOuter"
+            android:layout_width="164dp"
+            android:layout_height="164dp"
+            android:layout_marginTop="42dp"
+            android:background="@drawable/bg_lens_ring"
+            android:padding="22dp">
+
+            <View
+                android:id="@+id/homeLensInner"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_lens_ring" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/homeTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="34dp"
             android:fontFamily="sans-serif-light"
             android:gravity="center"
             android:text="PhotoPalette"
-            android:textColor="#F5F0E6"
-            android:textSize="34sp" />
+            android:textColor="#F2F7F9"
+            android:textSize="38sp" />
 
         <TextView
             android:id="@+id/homeSubtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="把照片生成一张色彩作品卡"
-            android:textColor="#BDB6A9"
-            android:textSize="17sp" />
+            android:lineSpacingExtra="4dp"
+            android:text="把照片、色票与 EXIF 参数重组为一张未来感摄影作品卡"
+            android:textColor="#94A7AF"
+            android:textSize="15sp" />
 
         <Space
             android:layout_width="1dp"
@@ -44,29 +72,34 @@
         <Button
             android:id="@+id/pickButton"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="56dp"
             android:background="@drawable/bg_home_button"
-            android:text="选择照片"
+            android:drawableStart="@drawable/ic_photo_select"
+            android:drawablePadding="10dp"
+            android:fontFamily="sans-serif-medium"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:text="导入照片"
             android:textAllCaps="false"
-            android:textColor="#121210"
-            android:textSize="17sp" />
+            android:textColor="#081015"
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/privacyText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="16dp"
             android:gravity="center"
-            android:text="照片仅在本地处理，不会上传到服务器。"
-            android:textColor="#8E887D"
-            android:textSize="13sp" />
+            android:text="本地处理，不上传原图"
+            android:textColor="#6F8189"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <FrameLayout
         android:id="@+id/loadingPanel"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#FFFFFF"
+        android:background="@drawable/bg_home"
         android:visibility="gone">
 
         <ProgressBar
@@ -88,214 +121,255 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="18dp"
-            android:paddingTop="26dp"
-            android:paddingEnd="18dp"
+            android:paddingStart="16dp"
+            android:paddingTop="24dp"
+            android:paddingEnd="16dp"
             android:paddingBottom="24dp">
 
             <LinearLayout
                 android:id="@+id/topBar"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <Button
                     android:id="@+id/backButton"
-                    android:layout_width="88dp"
-                    android:layout_height="44dp"
-                    android:background="@drawable/bg_button_dark"
-                    android:text="返回"
-                    android:textAllCaps="false"
-                    android:textColor="#EEE8DC" />
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icon_button"
+                    android:drawableStart="@drawable/ic_back"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text=""
+                    android:textAllCaps="false" />
 
                 <TextView
                     android:id="@+id/editorTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
                     android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
-                    android:gravity="center"
-                    android:text="编辑作品卡"
-                    android:textColor="#111111"
+                    android:text="Palette Studio"
+                    android:textColor="#EAF2F6"
                     android:textSize="20sp" />
 
-                <Space
-                    android:layout_width="88dp"
-                    android:layout_height="1dp" />
+                <Button
+                    android:id="@+id/themeToggleButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icon_button"
+                    android:drawableStart="@drawable/ic_theme"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text=""
+                    android:textAllCaps="false" />
             </LinearLayout>
 
             <com.photopalette.app.PaletteCardView
                 android:id="@+id/cardView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp" />
-
-            <EditText
-                android:id="@+id/titleInput"
-                style="@style/PhotoPaletteInput"
-                android:layout_marginTop="14dp"
-                android:hint="标题：PHOTO PALETTE" />
-
-            <EditText
-                android:id="@+id/signatureInput"
-                style="@style/PhotoPaletteInput"
-                android:layout_marginTop="14dp"
-                android:hint="签名：Taorong" />
-
-            <Button
-                android:id="@+id/reExtractPaletteButton"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/bg_button_dark"
-                android:fontFamily="sans-serif-medium"
-                android:text="重新提取色票"
-                android:textAllCaps="false"
-                android:textColor="#F5F0E6"
-                android:textSize="16sp" />
-
-            <TextView
-                style="@style/PhotoPaletteSectionTitle"
-                android:text="编辑选项" />
+                android:layout_marginTop="18dp" />
 
             <LinearLayout
-                android:id="@+id/optionTabRow"
-                style="@style/PhotoPaletteControlRow"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_input"
-                android:padding="4dp">
-
-                <Button
-                    android:id="@+id/tabTemplateButton"
-                    style="@style/PhotoPaletteOptionButton"
-                    android:layout_marginTop="0dp"
-                    android:visibility="gone" />
-
-                <Button
-                    android:id="@+id/tabRatioButton"
-                    style="@style/PhotoPaletteOptionButton"
-                    android:layout_marginTop="0dp" />
-
-                <Button
-                    android:id="@+id/tabDisplayButton"
-                    style="@style/PhotoPaletteOptionButton"
-                    android:layout_marginTop="0dp" />
-
-                <Button
-                    android:id="@+id/tabExportButton"
-                    style="@style/PhotoPaletteOptionButton"
-                    android:layout_marginTop="0dp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/templateRow"
-                style="@style/PhotoPaletteControlRow"
-                android:layout_marginTop="10dp"
-                android:visibility="gone">
-
-                <Button
-                    android:id="@+id/minimalTemplateButton"
-                    style="@style/PhotoPaletteOptionButton" />
-
-                <Button
-                    android:id="@+id/magazineTemplateButton"
-                    style="@style/PhotoPaletteOptionButton" />
-
-                <Button
-                    android:id="@+id/cityTemplateButton"
-                    style="@style/PhotoPaletteOptionButton" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/ratioRow"
-                style="@style/PhotoPaletteControlRow"
-                android:layout_marginTop="10dp"
-                android:visibility="gone">
-
-                <Button
-                    android:id="@+id/originalRatioButton"
-                    style="@style/PhotoPaletteOptionButton" />
-
-                <Button
-                    android:id="@+id/ratio45Button"
-                    style="@style/PhotoPaletteOptionButton" />
-
-                <Button
-                    android:id="@+id/ratio34Button"
-                    style="@style/PhotoPaletteOptionButton" />
-
-                <Button
-                    android:id="@+id/ratio11Button"
-                    style="@style/PhotoPaletteOptionButton" />
-
-                <Button
-                    android:id="@+id/ratio916Button"
-                    style="@style/PhotoPaletteOptionButton" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/displayRow"
-                style="@style/PhotoPaletteControlRow"
-                android:layout_marginTop="10dp"
-                android:visibility="gone">
-
-                <Button
-                    android:id="@+id/displayExposureButton"
-                    style="@style/PhotoPaletteOptionButton" />
-
-                <Button
-                    android:id="@+id/displayLensButton"
-                    style="@style/PhotoPaletteOptionButton" />
-
-                <Button
-                    android:id="@+id/displayCameraButton"
-                    style="@style/PhotoPaletteOptionButton" />
-
-                <Button
-                    android:id="@+id/displayHexButton"
-                    style="@style/PhotoPaletteOptionButton" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/exportRow"
-                style="@style/PhotoPaletteControlRow"
-                android:layout_marginTop="10dp"
-                android:visibility="gone">
-
-                <Button
-                    android:id="@+id/exportJpegButton"
-                    style="@style/PhotoPaletteOptionButton" />
-
-                <Button
-                    android:id="@+id/exportPngButton"
-                    style="@style/PhotoPaletteOptionButton" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/metadataView"
+                android:id="@+id/consolePanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_meta"
-                android:lineSpacingExtra="2dp"
-                android:paddingStart="14dp"
-                android:paddingTop="12dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="12dp"
-                android:textColor="#5C574F"
-                android:textSize="13sp" />
-
-            <Button
-                android:id="@+id/exportButton"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
                 android:layout_marginTop="18dp"
-                android:background="@drawable/bg_primary_button"
-                android:fontFamily="sans-serif-medium"
-                android:textAllCaps="false"
-                android:textColor="#F5F0E6"
-                android:textSize="16sp" />
+                android:background="@drawable/bg_console"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <EditText
+                    android:id="@+id/titleInput"
+                    style="@style/PhotoPaletteInput"
+                    android:hint="标题：PHOTO PALETTE" />
+
+                <EditText
+                    android:id="@+id/signatureInput"
+                    style="@style/PhotoPaletteInput"
+                    android:layout_marginTop="10dp"
+                    android:hint="签名：Taorong" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/reExtractPaletteButton"
+                        android:layout_width="0dp"
+                        android:layout_height="50dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_button_dark"
+                        android:drawableStart="@drawable/ic_refresh"
+                        android:drawablePadding="8dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:text="重算色票"
+                        android:textAllCaps="false"
+                        android:textColor="#081015"
+                        android:textSize="15sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/controlTitle"
+                    style="@style/PhotoPaletteSectionTitle"
+                    android:text="EDIT" />
+
+                <LinearLayout
+                    android:id="@+id/subOptionPanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_sub_panel"
+                    android:orientation="vertical"
+                    android:paddingStart="10dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="12dp">
+
+                    <LinearLayout
+                    android:id="@+id/templateRow"
+                    style="@style/PhotoPaletteControlRow"
+                        android:visibility="gone">
+
+                        <Button
+                            android:id="@+id/minimalTemplateButton"
+                            style="@style/PhotoPaletteOptionButton" />
+
+                        <Button
+                            android:id="@+id/magazineTemplateButton"
+                            style="@style/PhotoPaletteOptionButton" />
+
+                        <Button
+                            android:id="@+id/cityTemplateButton"
+                            style="@style/PhotoPaletteOptionButton" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/ratioRow"
+                        style="@style/PhotoPaletteControlRow"
+                        android:visibility="gone">
+
+                        <Button
+                            android:id="@+id/originalRatioButton"
+                            style="@style/PhotoPaletteOptionButton" />
+
+                        <Button
+                            android:id="@+id/ratio45Button"
+                            style="@style/PhotoPaletteOptionButton" />
+
+                        <Button
+                            android:id="@+id/ratio34Button"
+                            style="@style/PhotoPaletteOptionButton" />
+
+                        <Button
+                            android:id="@+id/ratio11Button"
+                            style="@style/PhotoPaletteOptionButton" />
+
+                        <Button
+                            android:id="@+id/ratio916Button"
+                            style="@style/PhotoPaletteOptionButton" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/displayRow"
+                        style="@style/PhotoPaletteControlRow"
+                        android:visibility="gone">
+
+                        <Button
+                            android:id="@+id/displayExposureButton"
+                            style="@style/PhotoPaletteOptionButton" />
+
+                        <Button
+                            android:id="@+id/displayLensButton"
+                            style="@style/PhotoPaletteOptionButton" />
+
+                        <Button
+                            android:id="@+id/displayCameraButton"
+                            style="@style/PhotoPaletteOptionButton" />
+
+                        <Button
+                            android:id="@+id/displayHexButton"
+                            style="@style/PhotoPaletteOptionButton" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/exportRow"
+                        style="@style/PhotoPaletteControlRow"
+                        android:visibility="gone">
+
+                        <Button
+                            android:id="@+id/exportJpegButton"
+                            style="@style/PhotoPaletteOptionButton" />
+
+                        <Button
+                            android:id="@+id/exportPngButton"
+                            style="@style/PhotoPaletteOptionButton" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/optionTabRow"
+                    style="@style/PhotoPaletteControlRow"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_bottom_tabbar"
+                    android:elevation="0dp"
+                    android:stateListAnimator="@null"
+                    android:padding="4dp">
+
+                    <Button
+                        android:id="@+id/tabTemplateButton"
+                        style="@style/PhotoPaletteBottomTabButton" />
+
+                    <Button
+                        android:id="@+id/tabRatioButton"
+                        style="@style/PhotoPaletteBottomTabButton" />
+
+                    <Button
+                        android:id="@+id/tabDisplayButton"
+                        style="@style/PhotoPaletteBottomTabButton" />
+
+                    <Button
+                        android:id="@+id/tabExportButton"
+                        style="@style/PhotoPaletteBottomTabButton" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/metadataView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_meta"
+                    android:lineSpacingExtra="2dp"
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp"
+                    android:textColor="#8CA0A8"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/exportButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_primary_button"
+                    android:drawableStart="@drawable/ic_export"
+                    android:drawablePadding="8dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:textAllCaps="false"
+                    android:textColor="#081015"
+                    android:textSize="16sp" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </FrameLayout>

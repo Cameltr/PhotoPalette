@@ -1,3 +1,8 @@
+---
+name: implementation-plan
+description: Use before editing code for a non-trivial feature, bug fix, refactor, or behavior change to create a scoped, codebase-aware implementation and verification plan.
+---
+
 # Implementation Plan
 
 Use this skill before editing code for a non-trivial feature, bug fix, refactor, or behavior change.
@@ -43,4 +48,3 @@ Create a scoped, codebase-aware implementation plan and then guide implementatio
 - Avoid new dependencies unless clearly justified.
 - Do not overwrite unrelated user changes.
 - Prefer repository-native build, test, and formatting commands.
-

@@ -1,3 +1,8 @@
+---
+name: product-requirement
+description: Use when the user gives a vague feature idea, bug report, product request, workflow change, or asks Codex to design product requirements with scope, acceptance criteria, edge cases, and non-goals.
+---
+
 # Product Requirement
 
 Use this skill when the user gives a vague feature idea, bug report, product request, workflow change, or asks Codex to design requirements.
@@ -51,4 +56,3 @@ Turn ambiguous input into an implementable requirement with clear scope, user fl
 - Do not invent a large new system unless the request requires it.
 - Make assumptions explicit.
 - Align with existing product behavior when code or docs exist.
-

@@ -10,15 +10,12 @@ primary = [
 ]
 
 [outputs]
-default = "PR Self Review"
-
-[handoff]
 next_agent = "user"
-handoff_contains = [
-  "Findings",
-  "Open questions",
-  "Test gaps",
-  "Commit message",
-  "PR description",
-]
-
+instructions = """
+When asked to self-review a PR or local diff, output:
+1. Findings
+2. Open questions
+3. Test gaps
+4. Commit message
+5. PR description
+"""

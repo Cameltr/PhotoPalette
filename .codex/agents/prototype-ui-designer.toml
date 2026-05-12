@@ -24,18 +24,15 @@ supports = [
 ]
 
 [outputs]
-default = "UI Prototype Brief"
 docs_directory = "docs/product"
-
-[handoff]
 next_agent = "architect-reviewer"
-handoff_contains = [
-  "Design direction",
-  "Screen structure",
-  "Interaction model",
-  "Visual system",
-  "Component inventory",
-  "Responsive or device behavior",
-  "Implementation notes",
-]
-
+instructions = """
+When asked to design a UI prototype, output:
+1. Design direction
+2. Screen structure
+3. Interaction model
+4. Visual system
+5. Component inventory
+6. Responsive or device behavior
+7. Implementation notes
+"""

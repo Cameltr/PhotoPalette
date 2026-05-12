@@ -2,99 +2,60 @@ package com.photopalette.app
 
 import android.Manifest
 import android.app.Activity
-import android.content.ContentValues
 import android.content.Intent
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
-import android.provider.MediaStore
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.widget.Button
-import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
-import java.io.OutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.concurrent.thread
 
-class MainActivity : Activity() {
+class MainActivity : Activity(), EditorControls.Listener {
     private lateinit var homePanel: View
     private lateinit var loadingPanel: FrameLayout
     private lateinit var editorPanel: ScrollView
+    private lateinit var editorContent: LinearLayout
     private lateinit var cardView: PaletteCardView
-    private lateinit var titleInput: EditText
-    private lateinit var signatureInput: EditText
-    private lateinit var metadataView: TextView
-    private lateinit var minimalTemplateButton: Button
-    private lateinit var magazineTemplateButton: Button
-    private lateinit var cityTemplateButton: Button
-    private lateinit var originalRatioButton: Button
-    private lateinit var ratio45Button: Button
-    private lateinit var ratio34Button: Button
-    private lateinit var ratio11Button: Button
-    private lateinit var ratio916Button: Button
-    private lateinit var displayExposureButton: Button
-    private lateinit var displayLensButton: Button
-    private lateinit var displayCameraButton: Button
-    private lateinit var displayHexButton: Button
-    private lateinit var exportJpegButton: Button
-    private lateinit var exportPngButton: Button
-    private lateinit var exportButton: Button
-    private lateinit var reExtractPaletteButton: Button
-    private lateinit var preferences: SharedPreferences
+    private lateinit var homeKicker: TextView
+    private lateinit var homeTitle: TextView
+    private lateinit var homeSubtitle: TextView
+    private lateinit var privacyText: TextView
+    private lateinit var homeLensOuter: View
+    private lateinit var homeLensInner: View
+    private lateinit var backButton: Button
+    private lateinit var editorTitle: TextView
+    private lateinit var themeToggleButton: Button
+
+    private lateinit var state: EditorState
+    private lateinit var controls: EditorControls
+    private lateinit var imageRepository: ImageRepository
+    private lateinit var cardExporter: CardExporter
 
     private var currentMetadata = PhotoMetadata()
     private var currentBitmap: Bitmap? = null
     private var currentPalette = PaletteExtractor.FALLBACK.copyOf()
-    private var currentTemplateId = PaletteCardView.TEMPLATE_MINIMAL
-    private var currentRatioId = PaletteCardView.RATIO_ORIGINAL
-    private var showExposure = true
-    private var showLens = true
-    private var showCamera = true
-    private var showHex = true
-    private var exportPng = false
-    private var currentOptionTab = OPTION_TAB_TEMPLATE
-    private lateinit var tabTemplateButton: Button
-    private lateinit var tabRatioButton: Button
-    private lateinit var tabDisplayButton: Button
-    private lateinit var tabExportButton: Button
-    private lateinit var templateRow: View
-    private lateinit var ratioRow: View
-    private lateinit var displayRow: View
-    private lateinit var exportRow: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        preferences = getSharedPreferences(PREFS, MODE_PRIVATE)
-        currentTemplateId = PaletteCardView.TEMPLATE_MINIMAL
-        currentRatioId = preferences.getString("ratioId", PaletteCardView.RATIO_ORIGINAL) ?: PaletteCardView.RATIO_ORIGINAL
-        // Migration: legacy single "showExif" key now maps to all three sub-toggles.
-        val legacyExif = preferences.getBoolean("showExif", true)
-        showExposure = preferences.getBoolean("showExposure", legacyExif)
-        showLens = preferences.getBoolean("showLens", legacyExif)
-        showCamera = preferences.getBoolean("showCamera", legacyExif)
-        showHex = preferences.getBoolean("showHex", true)
-        exportPng = preferences.getBoolean("exportPng", false)
-        currentOptionTab = preferences.getString("optionTab", OPTION_TAB_RATIO) ?: OPTION_TAB_RATIO
-        if (currentOptionTab == OPTION_TAB_TEMPLATE) currentOptionTab = OPTION_TAB_RATIO
+        state = EditorState(getSharedPreferences(PREFS, MODE_PRIVATE)).also { it.load() }
+        imageRepository = ImageRepository(this)
+        cardExporter = CardExporter(this)
 
         setContentView(R.layout.activity_main)
         bindViews()
+        controls = EditorControls(this, state, this).also { it.bind() }
         bindEvents()
+        applyTopInsets()
+        applyThemeMode()
         showHome()
     }
 
@@ -107,81 +68,90 @@ class MainActivity : Activity() {
         homePanel = findViewById(R.id.homePanel)
         loadingPanel = findViewById(R.id.loadingPanel)
         editorPanel = findViewById(R.id.editorPanel)
+        editorContent = findViewById(R.id.editorContent)
         cardView = findViewById(R.id.cardView)
-        titleInput = findViewById(R.id.titleInput)
-        signatureInput = findViewById(R.id.signatureInput)
-        metadataView = findViewById(R.id.metadataView)
-        minimalTemplateButton = findViewById(R.id.minimalTemplateButton)
-        magazineTemplateButton = findViewById(R.id.magazineTemplateButton)
-        cityTemplateButton = findViewById(R.id.cityTemplateButton)
-        originalRatioButton = findViewById(R.id.originalRatioButton)
-        ratio45Button = findViewById(R.id.ratio45Button)
-        ratio34Button = findViewById(R.id.ratio34Button)
-        ratio11Button = findViewById(R.id.ratio11Button)
-        ratio916Button = findViewById(R.id.ratio916Button)
-        displayExposureButton = findViewById(R.id.displayExposureButton)
-        displayLensButton = findViewById(R.id.displayLensButton)
-        displayCameraButton = findViewById(R.id.displayCameraButton)
-        displayHexButton = findViewById(R.id.displayHexButton)
-        exportJpegButton = findViewById(R.id.exportJpegButton)
-        exportPngButton = findViewById(R.id.exportPngButton)
-        exportButton = findViewById(R.id.exportButton)
-        reExtractPaletteButton = findViewById(R.id.reExtractPaletteButton)
-        tabTemplateButton = findViewById(R.id.tabTemplateButton)
-        tabRatioButton = findViewById(R.id.tabRatioButton)
-        tabDisplayButton = findViewById(R.id.tabDisplayButton)
-        tabExportButton = findViewById(R.id.tabExportButton)
-        templateRow = findViewById(R.id.templateRow)
-        ratioRow = findViewById(R.id.ratioRow)
-        displayRow = findViewById(R.id.displayRow)
-        exportRow = findViewById(R.id.exportRow)
+        homeKicker = findViewById(R.id.homeKicker)
+        homeTitle = findViewById(R.id.homeTitle)
+        homeSubtitle = findViewById(R.id.homeSubtitle)
+        privacyText = findViewById(R.id.privacyText)
+        homeLensOuter = findViewById(R.id.homeLensOuter)
+        homeLensInner = findViewById(R.id.homeLensInner)
+        backButton = findViewById(R.id.backButton)
+        editorTitle = findViewById(R.id.editorTitle)
+        themeToggleButton = findViewById(R.id.themeToggleButton)
     }
 
     private fun bindEvents() {
         findViewById<Button>(R.id.pickButton).setOnClickListener { openImagePicker() }
-        findViewById<Button>(R.id.backButton).setOnClickListener { showHome() }
+        backButton.setOnClickListener { showHome() }
+        themeToggleButton.setOnClickListener { toggleThemeMode() }
+        controls.exportButton.setOnClickListener { exportCard() }
+        controls.reExtractPaletteButton.setOnClickListener { reExtractPalette() }
+        findViewById<TextView>(R.id.titleInput).addTextChangedListener(textWatcher { updateCardTexts() })
+        findViewById<TextView>(R.id.signatureInput).addTextChangedListener(textWatcher { updateCardTexts() })
+    }
 
-        titleInput.addTextChangedListener(textWatcher { updateCardTexts() })
-        signatureInput.addTextChangedListener(textWatcher { updateCardTexts() })
+    private fun applyTopInsets() {
+        val statusBarHeight = resources.getIdentifier("status_bar_height", "dimen", "android")
+            .takeIf { it > 0 }
+            ?.let { resources.getDimensionPixelSize(it) }
+            ?: 0
+        editorContent.setPadding(
+            editorContent.paddingLeft,
+            statusBarHeight + dp(22),
+            editorContent.paddingRight,
+            editorContent.paddingBottom,
+        )
+    }
 
-        minimalTemplateButton.setOnClickListener { setMinimalTemplate() }
-        originalRatioButton.setOnClickListener { setRatio(PaletteCardView.RATIO_ORIGINAL) }
-        ratio45Button.setOnClickListener { setRatio(PaletteCardView.RATIO_4_5) }
-        ratio34Button.setOnClickListener { setRatio(PaletteCardView.RATIO_3_4) }
-        ratio11Button.setOnClickListener { setRatio(PaletteCardView.RATIO_1_1) }
-        ratio916Button.setOnClickListener { setRatio(PaletteCardView.RATIO_9_16) }
-        displayExposureButton.setOnClickListener {
-            showExposure = !showExposure
-            preferences.edit().putBoolean("showExposure", showExposure).apply()
-            cardView.setShowExposure(showExposure)
-            refreshOptionLabels()
-        }
-        displayLensButton.setOnClickListener {
-            showLens = !showLens
-            preferences.edit().putBoolean("showLens", showLens).apply()
-            cardView.setShowLens(showLens)
-            refreshOptionLabels()
-        }
-        displayCameraButton.setOnClickListener {
-            showCamera = !showCamera
-            preferences.edit().putBoolean("showCamera", showCamera).apply()
-            cardView.setShowCamera(showCamera)
-            refreshOptionLabels()
-        }
-        displayHexButton.setOnClickListener {
-            showHex = !showHex
-            preferences.edit().putBoolean("showHex", showHex).apply()
-            cardView.setShowHex(showHex)
-            refreshOptionLabels()
-        }
-        reExtractPaletteButton.setOnClickListener { reExtractPalette() }
-        exportJpegButton.setOnClickListener { setExportPng(false) }
-        exportPngButton.setOnClickListener { setExportPng(true) }
-        exportButton.setOnClickListener { exportCard() }
+    private fun toggleThemeMode() {
+        state.toggleNightMode()
+        applyThemeMode()
+    }
 
-        tabRatioButton.setOnClickListener { setOptionTab(OPTION_TAB_RATIO) }
-        tabDisplayButton.setOnClickListener { setOptionTab(OPTION_TAB_DISPLAY) }
-        tabExportButton.setOnClickListener { setOptionTab(OPTION_TAB_EXPORT) }
+    private fun applyThemeMode() {
+        val editorBackground = if (state.nightMode) R.drawable.bg_editor else R.drawable.bg_editor_day
+        val homeBackground = if (state.nightMode) R.drawable.bg_home else R.drawable.bg_home_day
+        val titleColor = if (state.nightMode) 0xFFEAF2F6.toInt() else 0xFF152025.toInt()
+        val homeTitleColor = if (state.nightMode) 0xFFF2F7F9.toInt() else 0xFF172229.toInt()
+        val homeSecondaryColor = if (state.nightMode) 0xFF94A7AF.toInt() else 0xFF5F7078.toInt()
+        val homeMutedColor = if (state.nightMode) 0xFF6F8189.toInt() else 0xFF7B8C94.toInt()
+        val lensBackground = if (state.nightMode) R.drawable.bg_lens_ring else R.drawable.bg_lens_ring_day
+        val iconButtonBackground = if (state.nightMode) R.drawable.bg_icon_button else R.drawable.bg_icon_button_day
+        homePanel.setBackgroundResource(homeBackground)
+        loadingPanel.setBackgroundResource(homeBackground)
+        editorPanel.setBackgroundResource(editorBackground)
+        homeLensOuter.setBackgroundResource(lensBackground)
+        homeLensInner.setBackgroundResource(lensBackground)
+        homeKicker.setTextColor(if (state.nightMode) 0xFF7BDCF6.toInt() else 0xFF32899D.toInt())
+        homeTitle.setTextColor(homeTitleColor)
+        homeSubtitle.setTextColor(homeSecondaryColor)
+        privacyText.setTextColor(homeMutedColor)
+        backButton.setBackgroundResource(iconButtonBackground)
+        backButton.setCompoundDrawablesWithIntrinsicBounds(
+            getDrawable(if (state.nightMode) R.drawable.ic_back else R.drawable.ic_back_day),
+            null,
+            null,
+            null,
+        )
+        backButton.stateListAnimator = null
+        themeToggleButton.setBackgroundResource(iconButtonBackground)
+        themeToggleButton.stateListAnimator = null
+        editorTitle.setTextColor(titleColor)
+        themeToggleButton.contentDescription = if (state.nightMode) "切换白天模式" else "切换黑夜模式"
+        themeToggleButton.setCompoundDrawablesWithIntrinsicBounds(
+            getDrawable(
+                when {
+                    state.nightMode -> R.drawable.ic_moon
+                    else -> R.drawable.ic_sun
+                },
+            ),
+            null,
+            null,
+            null,
+        )
+        cardView.setNightMode(state.nightMode)
+        controls.applyTheme(state.nightMode)
     }
 
     private fun showHome() {
@@ -196,34 +166,34 @@ class MainActivity : Activity() {
         editorPanel.visibility = View.GONE
     }
 
-    private fun showEditor(bitmap: Bitmap, palette: IntArray, metadata: PhotoMetadata) {
-        currentBitmap?.takeIf { it !== bitmap && !it.isRecycled }?.recycle()
-        currentBitmap = bitmap
-        currentPalette = palette.copyOf()
-        currentMetadata = metadata
+    private fun showEditor(loadedImage: LoadedImage) {
+        currentBitmap?.takeIf { it !== loadedImage.bitmap && !it.isRecycled }?.recycle()
+        currentBitmap = loadedImage.bitmap
+        currentPalette = loadedImage.palette.copyOf()
+        currentMetadata = loadedImage.metadata
 
-        cardView.setPhoto(bitmap)
-        cardView.setPalette(currentPalette)
-        cardView.setMetadata(currentMetadata)
-        cardView.setTemplateId(currentTemplateId)
-        cardView.setRatioId(currentRatioId)
-        cardView.setShowExposure(showExposure)
-        cardView.setShowLens(showLens)
-        cardView.setShowCamera(showCamera)
-        cardView.setShowHex(showHex)
-
-        if (signatureInput.text.isEmpty()) {
-            signatureInput.setText(preferences.getString("signature", "").orEmpty())
-        }
-        metadataView.text = metadataSummary()
+        applyCardState()
+        controls.restoreSignatureIfEmpty(state.savedSignature())
+        controls.setMetadataText(metadataSummary())
         updateCardTexts()
-        refreshOptionLabels()
-        applyOptionTab()
-        updateExportButton()
+        controls.refresh()
 
         homePanel.visibility = View.GONE
         loadingPanel.visibility = View.GONE
         editorPanel.visibility = View.VISIBLE
+    }
+
+    private fun applyCardState() {
+        cardView.setPhoto(currentBitmap)
+        cardView.setPalette(currentPalette)
+        cardView.setMetadata(currentMetadata)
+        cardView.setTemplateId(state.templateId)
+        cardView.setRatioId(state.ratioId)
+        cardView.setShowExposure(state.showExposure)
+        cardView.setShowLens(state.showLens)
+        cardView.setShowCamera(state.showCamera)
+        cardView.setShowHex(state.showHex)
+        cardView.setNightMode(state.nightMode)
     }
 
     private fun openImagePicker() {
@@ -257,10 +227,8 @@ class MainActivity : Activity() {
         showLoading()
         thread {
             try {
-                val bitmap = decodeBitmap(imageUri, 2200)
-                val palette = PaletteExtractor.extract(bitmap)
-                val metadata = ExifMetadataReader.read(this, imageUri)
-                runOnUiThread { showEditor(bitmap, palette, metadata) }
+                val loadedImage = imageRepository.loadImage(imageUri)
+                runOnUiThread { showEditor(loadedImage) }
             } catch (_: Exception) {
                 runOnUiThread {
                     Toast.makeText(this, "图片无法读取，请重新选择。", Toast.LENGTH_SHORT).show()
@@ -270,50 +238,51 @@ class MainActivity : Activity() {
         }
     }
 
-    @Throws(IOException::class)
-    private fun decodeBitmap(imageUri: Uri, targetSize: Int): Bitmap {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        contentResolver.openInputStream(imageUri).use { input ->
-            BitmapFactory.decodeStream(input, null, bounds)
-        }
-
-        val maxSize = maxOf(bounds.outWidth, bounds.outHeight)
-        var sampleSize = 1
-        while (maxSize / sampleSize > targetSize) sampleSize *= 2
-
-        val options = BitmapFactory.Options().apply {
-            inSampleSize = sampleSize
-            inPreferredConfig = Bitmap.Config.ARGB_8888
-        }
-        contentResolver.openInputStream(imageUri).use { input ->
-            return BitmapFactory.decodeStream(input, null, options) ?: throw IOException("Bitmap decode returned null")
-        }
+    override fun onTemplateSelected(templateId: String) {
+        state.setTemplateId(templateId)
+        cardView.setTemplateId(templateId)
+        controls.refresh()
     }
 
-    private fun setMinimalTemplate() {
-        currentTemplateId = PaletteCardView.TEMPLATE_MINIMAL
-        preferences.edit().putString("templateId", currentTemplateId).apply()
-        cardView.setTemplateId(currentTemplateId)
-        refreshOptionLabels()
-    }
-
-    private fun setRatio(ratioId: String) {
-        currentRatioId = ratioId
-        preferences.edit().putString("ratioId", ratioId).apply()
+    override fun onRatioSelected(ratioId: String) {
+        state.setRatioId(ratioId)
         cardView.setRatioId(ratioId)
-        refreshOptionLabels()
+        controls.refresh()
     }
 
-    private fun setExportPng(value: Boolean) {
-        exportPng = value
-        preferences.edit().putBoolean("exportPng", exportPng).apply()
-        updateExportButton()
-        refreshOptionLabels()
+    override fun onExposureToggled() {
+        cardView.setShowExposure(state.toggleExposure())
+        controls.refresh()
+    }
+
+    override fun onLensToggled() {
+        cardView.setShowLens(state.toggleLens())
+        controls.refresh()
+    }
+
+    override fun onCameraToggled() {
+        cardView.setShowCamera(state.toggleCamera())
+        controls.refresh()
+    }
+
+    override fun onHexToggled() {
+        cardView.setShowHex(state.toggleHex())
+        controls.refresh()
+    }
+
+    override fun onExportFormatSelected(exportPng: Boolean) {
+        state.setExportPng(exportPng)
+        controls.refresh()
+    }
+
+    override fun onOptionTabSelected(tab: String) {
+        state.setOptionTab(tab)
+        controls.refresh()
     }
 
     private fun updateCardTexts() {
-        cardView.setTexts(titleInput.text?.toString().orEmpty(), signatureInput.text?.toString().orEmpty())
-        preferences.edit().putString("signature", signatureInput.text?.toString().orEmpty()).apply()
+        cardView.setTexts(controls.titleText(), controls.signatureText())
+        state.setSignature(controls.signatureText())
     }
 
     private fun reExtractPalette() {
@@ -323,63 +292,16 @@ class MainActivity : Activity() {
             return
         }
 
-        reExtractPaletteButton.isEnabled = false
-        reExtractPaletteButton.text = "正在提取..."
+        controls.setReExtracting(true)
         thread {
-            val palette = PaletteExtractor.extract(bitmap)
+            val palette = imageRepository.extractPalette(bitmap)
             runOnUiThread {
                 currentPalette = palette.copyOf()
                 cardView.setPalette(currentPalette)
-                reExtractPaletteButton.isEnabled = true
-                reExtractPaletteButton.text = "重新提取色票"
+                controls.setReExtracting(false)
                 Toast.makeText(this, "色票已更新。", Toast.LENGTH_SHORT).show()
             }
         }
-    }
-
-    private fun refreshOptionLabels() {
-        setOptionText(minimalTemplateButton, "极简", currentTemplateId == PaletteCardView.TEMPLATE_MINIMAL)
-        setOptionText(magazineTemplateButton, "杂志", currentTemplateId == PaletteCardView.TEMPLATE_MAGAZINE)
-        setOptionText(cityTemplateButton, "城市", currentTemplateId == PaletteCardView.TEMPLATE_CITY)
-        setOptionText(originalRatioButton, "原图", currentRatioId == PaletteCardView.RATIO_ORIGINAL)
-        setOptionText(ratio45Button, "4:5", currentRatioId == PaletteCardView.RATIO_4_5)
-        setOptionText(ratio34Button, "3:4", currentRatioId == PaletteCardView.RATIO_3_4)
-        setOptionText(ratio11Button, "1:1", currentRatioId == PaletteCardView.RATIO_1_1)
-        setOptionText(ratio916Button, "9:16", currentRatioId == PaletteCardView.RATIO_9_16)
-        setOptionText(displayExposureButton, "参数", showExposure)
-        setOptionText(displayLensButton, "镜头", showLens)
-        setOptionText(displayCameraButton, "相机", showCamera)
-        setOptionText(displayHexButton, "HEX", showHex)
-        setOptionText(exportJpegButton, "JPEG", !exportPng)
-        setOptionText(exportPngButton, "PNG", exportPng)
-        setOptionText(tabTemplateButton, "模板", currentOptionTab == OPTION_TAB_TEMPLATE)
-        setOptionText(tabRatioButton, "比例", currentOptionTab == OPTION_TAB_RATIO)
-        setOptionText(tabDisplayButton, "显示", currentOptionTab == OPTION_TAB_DISPLAY)
-        setOptionText(tabExportButton, "导出", currentOptionTab == OPTION_TAB_EXPORT)
-    }
-
-    private fun setOptionTab(tab: String) {
-        currentOptionTab = tab
-        preferences.edit().putString("optionTab", tab).apply()
-        applyOptionTab()
-        refreshOptionLabels()
-    }
-
-    private fun applyOptionTab() {
-        templateRow.visibility = View.GONE
-        ratioRow.visibility = if (currentOptionTab == OPTION_TAB_RATIO) View.VISIBLE else View.GONE
-        displayRow.visibility = if (currentOptionTab == OPTION_TAB_DISPLAY) View.VISIBLE else View.GONE
-        exportRow.visibility = if (currentOptionTab == OPTION_TAB_EXPORT) View.VISIBLE else View.GONE
-    }
-
-    private fun setOptionText(button: Button, text: String, selected: Boolean) {
-        button.text = if (selected) "✓ $text" else text
-        button.setTextColor(if (selected) 0xFFF4EFE6.toInt() else 0xFF2C2A26.toInt())
-        button.setBackgroundResource(if (selected) R.drawable.bg_button_dark else R.drawable.bg_button_light)
-    }
-
-    private fun updateExportButton() {
-        exportButton.text = if (exportPng) "导出 PNG 到相册" else "导出 JPEG 到相册"
     }
 
     private fun exportCard() {
@@ -406,7 +328,7 @@ class MainActivity : Activity() {
             var output: Bitmap? = null
             try {
                 output = cardView.renderToBitmap()
-                val uri = saveImage(output)
+                val uri = cardExporter.save(output, state.exportPng)
                 runOnUiThread {
                     Toast.makeText(this, if (uri == null) "导出失败，请稍后重试。" else "已保存到相册。", Toast.LENGTH_SHORT).show()
                 }
@@ -416,43 +338,6 @@ class MainActivity : Activity() {
                 output?.takeUnless { it.isRecycled }?.recycle()
             }
         }
-    }
-
-    @Throws(IOException::class)
-    private fun saveImage(bitmap: Bitmap): Uri? {
-        val extension = if (exportPng) ".png" else ".jpg"
-        val mimeType = if (exportPng) "image/png" else "image/jpeg"
-        val format = if (exportPng) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
-        val quality = if (exportPng) 100 else 92
-        val fileName = "PhotoPalette_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}$extension"
-
-        if (Build.VERSION.SDK_INT >= 29) {
-            val values = ContentValues().apply {
-                put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-                put(MediaStore.Images.Media.MIME_TYPE, mimeType)
-                put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/PhotoPalette")
-                put(MediaStore.Images.Media.IS_PENDING, 1)
-            }
-            val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
-            contentResolver.openOutputStream(uri).use { output ->
-                if (output == null || !bitmap.compress(format, quality, output)) return null
-            }
-            values.clear()
-            values.put(MediaStore.Images.Media.IS_PENDING, 0)
-            contentResolver.update(uri, values, null, null)
-            return uri
-        }
-
-        @Suppress("DEPRECATION")
-        val directory = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "PhotoPalette")
-        if (!directory.exists() && !directory.mkdirs()) return null
-        val file = File(directory, fileName)
-        FileOutputStream(file).use { output: OutputStream ->
-            if (!bitmap.compress(format, quality, output)) return null
-        }
-        @Suppress("DEPRECATION")
-        sendBroadcast(Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.fromFile(file)))
-        return Uri.fromFile(file)
     }
 
     private fun metadataSummary(): String {
@@ -476,13 +361,11 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     companion object {
         private const val REQUEST_PICK_IMAGE = 1001
         private const val REQUEST_WRITE_STORAGE = 1002
         private const val PREFS = "photo_palette_prefs"
-        private const val OPTION_TAB_TEMPLATE = "template"
-        private const val OPTION_TAB_RATIO = "ratio"
-        private const val OPTION_TAB_DISPLAY = "display"
-        private const val OPTION_TAB_EXPORT = "export"
     }
 }

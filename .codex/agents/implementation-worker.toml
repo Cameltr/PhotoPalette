@@ -12,15 +12,13 @@ primary = [
 ]
 
 [outputs]
-default = "Implementation Plan and Change Summary"
-
-[handoff]
 next_agent = "pr-reviewer"
-handoff_contains = [
-  "Files inspected",
-  "Files changed",
-  "Behavior changed",
-  "Tests run",
-  "Known risks",
-]
-
+instructions = """
+When asked to plan or implement changes, output:
+1. Files inspected
+2. Implementation plan
+3. Files changed
+4. Behavior changed
+5. Tests run
+6. Known risks
+"""

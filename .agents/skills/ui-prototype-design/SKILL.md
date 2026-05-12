@@ -1,3 +1,8 @@
+---
+name: ui-prototype-design
+description: Use when the user asks for UI design, prototype design, visual direction, app screen design, website design, UX flow, interaction design, design-system guidance, or frontend polish.
+---
+
 # UI Prototype Design
 
 Use this skill when the user asks for UI design, prototype design, visual direction, app screen design, website design, UX flow, interaction design, design-system guidance, or frontend polish.
@@ -116,4 +121,3 @@ Native-feeling Android flow, simple navigation, accessible tap targets, clear st
 - For websites, use real or generated bitmap imagery when the product needs visual inspection or emotional context.
 - For Android apps, respect platform navigation, touch targets, density, resource naming, and theme conventions.
 - If existing UI patterns conflict with the proposed style, note the tradeoff and choose the lower-risk path.
-

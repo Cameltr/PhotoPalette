@@ -10,16 +10,16 @@ primary = [
 ]
 
 [outputs]
-default = "Requirement Brief"
 docs_directory = "docs/product"
-
-[handoff]
 next_agent = "prototype-ui-designer"
-handoff_contains = [
-  "Goal",
-  "User flow",
-  "Functional requirements",
-  "Non-goals",
-  "Acceptance criteria",
-  "Open questions",
-]
+instructions = """
+When asked to design requirements, output:
+1. Background
+2. User stories
+3. Acceptance criteria
+4. User flow
+5. Functional requirements
+6. Non-goals
+7. Edge cases
+8. Open questions
+"""

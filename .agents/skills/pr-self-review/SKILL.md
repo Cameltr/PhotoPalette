@@ -1,3 +1,8 @@
+---
+name: pr-self-review
+description: Use when reviewing local changes, a diff, a PR, a commit, or preparing code for submission, with focus on bugs, regressions, compatibility, missing tests, and handoff summary.
+---
+
 # PR Self Review
 
 Use this skill when reviewing local changes, a diff, a PR, a commit, or preparing code for submission.
@@ -81,4 +86,3 @@ test(editor): cover invalid palette payloads
 - Do not praise code before findings.
 - Do not claim tests passed unless they were run.
 - Do not include unrelated changes in a commit or PR summary.
-

@@ -11,16 +11,13 @@ primary = [
 ]
 
 [outputs]
-default = "Technical Review"
 docs_directory = "docs/architecture"
-
-[handoff]
 next_agent = "implementation-worker"
-handoff_contains = [
-  "Verdict",
-  "Key risks",
-  "Required changes",
-  "Suggested improvements",
-  "Test expectations",
-]
-
+instructions = """
+When asked to review technical direction or architecture, output:
+1. Verdict
+2. Key risks
+3. Required changes
+4. Suggested improvements
+5. Test expectations
+"""
