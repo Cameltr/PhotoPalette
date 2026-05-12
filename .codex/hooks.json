@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "hooks": {
+    "before_requirement": [
+      "Read AGENTS.md and relevant docs under docs/product when available"
+    ],
+    "before_technical_review": [
+      "Inspect affected code paths before judging the approach",
+      "Check docs/architecture and docs/decisions when available"
+    ],
+    "before_implementation": [
+      "Create or state an implementation plan",
+      "Check git status and avoid overwriting unrelated user changes"
+    ],
+    "before_final_response": [
+      "Summarize files changed",
+      "Summarize verification commands and results",
+      "Call out residual risks or skipped checks"
+    ]
+  }
+}
+

@@ -47,7 +47,9 @@ class MainActivity : Activity() {
     private lateinit var ratio34Button: Button
     private lateinit var ratio11Button: Button
     private lateinit var ratio916Button: Button
-    private lateinit var displayExifButton: Button
+    private lateinit var displayExposureButton: Button
+    private lateinit var displayLensButton: Button
+    private lateinit var displayCameraButton: Button
     private lateinit var displayHexButton: Button
     private lateinit var exportJpegButton: Button
     private lateinit var exportPngButton: Button
@@ -59,18 +61,34 @@ class MainActivity : Activity() {
     private var currentPalette = PaletteExtractor.FALLBACK.copyOf()
     private var currentTemplateId = PaletteCardView.TEMPLATE_MINIMAL
     private var currentRatioId = PaletteCardView.RATIO_ORIGINAL
-    private var showExif = true
+    private var showExposure = true
+    private var showLens = true
+    private var showCamera = true
     private var showHex = false
     private var exportPng = false
+    private var currentOptionTab = OPTION_TAB_TEMPLATE
+    private lateinit var tabTemplateButton: Button
+    private lateinit var tabRatioButton: Button
+    private lateinit var tabDisplayButton: Button
+    private lateinit var tabExportButton: Button
+    private lateinit var templateRow: View
+    private lateinit var ratioRow: View
+    private lateinit var displayRow: View
+    private lateinit var exportRow: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         preferences = getSharedPreferences(PREFS, MODE_PRIVATE)
         currentTemplateId = preferences.getString("templateId", PaletteCardView.TEMPLATE_MINIMAL) ?: PaletteCardView.TEMPLATE_MINIMAL
         currentRatioId = preferences.getString("ratioId", PaletteCardView.RATIO_ORIGINAL) ?: PaletteCardView.RATIO_ORIGINAL
-        showExif = preferences.getBoolean("showExif", true)
+        // Migration: legacy single "showExif" key now maps to all three sub-toggles.
+        val legacyExif = preferences.getBoolean("showExif", true)
+        showExposure = preferences.getBoolean("showExposure", legacyExif)
+        showLens = preferences.getBoolean("showLens", legacyExif)
+        showCamera = preferences.getBoolean("showCamera", legacyExif)
         showHex = preferences.getBoolean("showHex", false)
         exportPng = preferences.getBoolean("exportPng", false)
+        currentOptionTab = preferences.getString("optionTab", OPTION_TAB_TEMPLATE) ?: OPTION_TAB_TEMPLATE
 
         setContentView(R.layout.activity_main)
         bindViews()
@@ -99,11 +117,21 @@ class MainActivity : Activity() {
         ratio34Button = findViewById(R.id.ratio34Button)
         ratio11Button = findViewById(R.id.ratio11Button)
         ratio916Button = findViewById(R.id.ratio916Button)
-        displayExifButton = findViewById(R.id.displayExifButton)
+        displayExposureButton = findViewById(R.id.displayExposureButton)
+        displayLensButton = findViewById(R.id.displayLensButton)
+        displayCameraButton = findViewById(R.id.displayCameraButton)
         displayHexButton = findViewById(R.id.displayHexButton)
         exportJpegButton = findViewById(R.id.exportJpegButton)
         exportPngButton = findViewById(R.id.exportPngButton)
         exportButton = findViewById(R.id.exportButton)
+        tabTemplateButton = findViewById(R.id.tabTemplateButton)
+        tabRatioButton = findViewById(R.id.tabRatioButton)
+        tabDisplayButton = findViewById(R.id.tabDisplayButton)
+        tabExportButton = findViewById(R.id.tabExportButton)
+        templateRow = findViewById(R.id.templateRow)
+        ratioRow = findViewById(R.id.ratioRow)
+        displayRow = findViewById(R.id.displayRow)
+        exportRow = findViewById(R.id.exportRow)
     }
 
     private fun bindEvents() {
@@ -121,10 +149,22 @@ class MainActivity : Activity() {
         ratio34Button.setOnClickListener { setRatio(PaletteCardView.RATIO_3_4) }
         ratio11Button.setOnClickListener { setRatio(PaletteCardView.RATIO_1_1) }
         ratio916Button.setOnClickListener { setRatio(PaletteCardView.RATIO_9_16) }
-        displayExifButton.setOnClickListener {
-            showExif = !showExif
-            preferences.edit().putBoolean("showExif", showExif).apply()
-            cardView.setShowExif(showExif)
+        displayExposureButton.setOnClickListener {
+            showExposure = !showExposure
+            preferences.edit().putBoolean("showExposure", showExposure).apply()
+            cardView.setShowExposure(showExposure)
+            refreshOptionLabels()
+        }
+        displayLensButton.setOnClickListener {
+            showLens = !showLens
+            preferences.edit().putBoolean("showLens", showLens).apply()
+            cardView.setShowLens(showLens)
+            refreshOptionLabels()
+        }
+        displayCameraButton.setOnClickListener {
+            showCamera = !showCamera
+            preferences.edit().putBoolean("showCamera", showCamera).apply()
+            cardView.setShowCamera(showCamera)
             refreshOptionLabels()
         }
         displayHexButton.setOnClickListener {
@@ -136,6 +176,11 @@ class MainActivity : Activity() {
         exportJpegButton.setOnClickListener { setExportPng(false) }
         exportPngButton.setOnClickListener { setExportPng(true) }
         exportButton.setOnClickListener { exportCard() }
+
+        tabTemplateButton.setOnClickListener { setOptionTab(OPTION_TAB_TEMPLATE) }
+        tabRatioButton.setOnClickListener { setOptionTab(OPTION_TAB_RATIO) }
+        tabDisplayButton.setOnClickListener { setOptionTab(OPTION_TAB_DISPLAY) }
+        tabExportButton.setOnClickListener { setOptionTab(OPTION_TAB_EXPORT) }
     }
 
     private fun showHome() {
@@ -161,7 +206,9 @@ class MainActivity : Activity() {
         cardView.setMetadata(currentMetadata)
         cardView.setTemplateId(currentTemplateId)
         cardView.setRatioId(currentRatioId)
-        cardView.setShowExif(showExif)
+        cardView.setShowExposure(showExposure)
+        cardView.setShowLens(showLens)
+        cardView.setShowCamera(showCamera)
         cardView.setShowHex(showHex)
 
         if (signatureInput.text.isEmpty()) {
@@ -170,6 +217,7 @@ class MainActivity : Activity() {
         metadataView.text = metadataSummary()
         updateCardTexts()
         refreshOptionLabels()
+        applyOptionTab()
         updateExportButton()
 
         homePanel.visibility = View.GONE
@@ -276,10 +324,30 @@ class MainActivity : Activity() {
         setOptionText(ratio34Button, "3:4", currentRatioId == PaletteCardView.RATIO_3_4)
         setOptionText(ratio11Button, "1:1", currentRatioId == PaletteCardView.RATIO_1_1)
         setOptionText(ratio916Button, "9:16", currentRatioId == PaletteCardView.RATIO_9_16)
-        setOptionText(displayExifButton, "EXIF 参数", showExif)
-        setOptionText(displayHexButton, "HEX 色值", showHex)
+        setOptionText(displayExposureButton, "参数", showExposure)
+        setOptionText(displayLensButton, "镜头", showLens)
+        setOptionText(displayCameraButton, "相机", showCamera)
+        setOptionText(displayHexButton, "HEX", showHex)
         setOptionText(exportJpegButton, "JPEG", !exportPng)
         setOptionText(exportPngButton, "PNG", exportPng)
+        setOptionText(tabTemplateButton, "模板", currentOptionTab == OPTION_TAB_TEMPLATE)
+        setOptionText(tabRatioButton, "比例", currentOptionTab == OPTION_TAB_RATIO)
+        setOptionText(tabDisplayButton, "显示", currentOptionTab == OPTION_TAB_DISPLAY)
+        setOptionText(tabExportButton, "导出", currentOptionTab == OPTION_TAB_EXPORT)
+    }
+
+    private fun setOptionTab(tab: String) {
+        currentOptionTab = tab
+        preferences.edit().putString("optionTab", tab).apply()
+        applyOptionTab()
+        refreshOptionLabels()
+    }
+
+    private fun applyOptionTab() {
+        templateRow.visibility = if (currentOptionTab == OPTION_TAB_TEMPLATE) View.VISIBLE else View.GONE
+        ratioRow.visibility = if (currentOptionTab == OPTION_TAB_RATIO) View.VISIBLE else View.GONE
+        displayRow.visibility = if (currentOptionTab == OPTION_TAB_DISPLAY) View.VISIBLE else View.GONE
+        exportRow.visibility = if (currentOptionTab == OPTION_TAB_EXPORT) View.VISIBLE else View.GONE
     }
 
     private fun setOptionText(button: Button, text: String, selected: Boolean) {
@@ -390,5 +458,9 @@ class MainActivity : Activity() {
         private const val REQUEST_PICK_IMAGE = 1001
         private const val REQUEST_WRITE_STORAGE = 1002
         private const val PREFS = "photo_palette_prefs"
+        private const val OPTION_TAB_TEMPLATE = "template"
+        private const val OPTION_TAB_RATIO = "ratio"
+        private const val OPTION_TAB_DISPLAY = "display"
+        private const val OPTION_TAB_EXPORT = "export"
     }
 }

@@ -1,0 +1,26 @@
+name = "implementation-worker"
+role = "Implementation planner and coding worker"
+skill = ".agents/skills/implementation-plan/SKILL.md"
+
+[responsibilities]
+primary = [
+  "Inspect the codebase before editing.",
+  "Create a scoped implementation plan.",
+  "Make the smallest coherent code change.",
+  "Add or update focused tests when useful.",
+  "Run meaningful verification and report results.",
+]
+
+[outputs]
+default = "Implementation Plan and Change Summary"
+
+[handoff]
+next_agent = "pr-reviewer"
+handoff_contains = [
+  "Files inspected",
+  "Files changed",
+  "Behavior changed",
+  "Tests run",
+  "Known risks",
+]
+

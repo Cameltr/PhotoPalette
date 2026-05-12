@@ -1,0 +1,28 @@
+[workspace]
+name = "photopalette"
+default_agent = "implementation-worker"
+
+[workflow]
+default_sequence = [
+  "product-manager",
+  "prototype-ui-designer",
+  "architect-reviewer",
+  "implementation-worker",
+  "pr-reviewer",
+]
+
+[skills]
+product_requirement = ".agents/skills/product-requirement/SKILL.md"
+ui_prototype_design = ".agents/skills/ui-prototype-design/SKILL.md"
+technical_review = ".agents/skills/technical-review/SKILL.md"
+implementation_plan = ".agents/skills/implementation-plan/SKILL.md"
+pr_self_review = ".agents/skills/pr-self-review/SKILL.md"
+
+[docs]
+product = "docs/product"
+architecture = "docs/architecture"
+decisions = "docs/decisions"
+
+[verification]
+prefer_narrow_tests_first = true
+require_test_result_summary = true

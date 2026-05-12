@@ -1,0 +1,24 @@
+name = "pr-reviewer"
+role = "PR self-reviewer"
+skill = ".agents/skills/pr-self-review/SKILL.md"
+
+[responsibilities]
+primary = [
+  "Review local diff as if reviewing a pull request.",
+  "Prioritize actionable correctness, regression, compatibility, and test findings.",
+  "Prepare commit message and PR description when requested.",
+]
+
+[outputs]
+default = "PR Self Review"
+
+[handoff]
+next_agent = "user"
+handoff_contains = [
+  "Findings",
+  "Open questions",
+  "Test gaps",
+  "Commit message",
+  "PR description",
+]
+

@@ -42,7 +42,9 @@ class PaletteCardView @JvmOverloads constructor(
     private var signature = ""
     private var templateId = TEMPLATE_MINIMAL
     private var ratioId = RATIO_ORIGINAL
-    private var showExif = true
+    private var showExposure = true
+    private var showLens = true
+    private var showCamera = true
     private var showHex = false
 
     fun setPhoto(photo: Bitmap?) {
@@ -78,8 +80,18 @@ class PaletteCardView @JvmOverloads constructor(
         invalidate()
     }
 
-    fun setShowExif(showExif: Boolean) {
-        this.showExif = showExif
+    fun setShowExposure(showExposure: Boolean) {
+        this.showExposure = showExposure
+        invalidate()
+    }
+
+    fun setShowLens(showLens: Boolean) {
+        this.showLens = showLens
+        invalidate()
+    }
+
+    fun setShowCamera(showCamera: Boolean) {
+        this.showCamera = showCamera
         invalidate()
     }
 
@@ -124,19 +136,22 @@ class PaletteCardView @JvmOverloads constructor(
         val margin = 72f * scale
         val imageTop = 72f * scale
         val paletteHeight = 72f * scale
-        var imageBottom = height - (if (showHex) 322f else 282f) * scale
+        val infoLines = metadataInfoLines()
+        val infoReserved = (if (showHex) 322f else 282f) * scale + infoLines.size * 30f * scale
+        var imageBottom = height - infoReserved
         if (imageBottom < imageTop + 160f * scale) imageBottom = imageTop + 160f * scale
         val imageRect = RectF(margin, imageTop, width - margin, imageBottom)
-        drawPhotoFit(canvas, imageRect)
+        drawPhotoInRegion(canvas, imageRect)
 
         val paletteTop = imageRect.bottom + 42f * scale
         drawHorizontalPalette(canvas, margin, paletteTop, width - margin, paletteHeight, showHex, scale)
 
         val titleY = paletteTop + paletteHeight + (if (showHex) 88f else 62f) * scale
         drawSingleLine(canvas, title, titlePaint, margin, titleY, width - margin)
-        val info = metadata.templateInfoText(showExif)
-        if (info.isNotEmpty()) {
-            drawTextBlock(canvas, info, bodyPaint, margin, titleY + 22f * scale, width - margin, 2)
+        var infoY = titleY + 26f * scale
+        infoLines.forEach { line ->
+            drawSingleLine(canvas, line, bodyPaint, margin, infoY, width - margin)
+            infoY += 28f * scale
         }
         drawSignature(canvas, width, height, margin, scale)
     }
@@ -154,7 +169,7 @@ class PaletteCardView @JvmOverloads constructor(
         rulePaint.strokeWidth = 1.4f * scale
         canvas.drawLine(margin, margin, width - margin, margin, rulePaint)
         drawSingleLine(canvas, "PHOTO PALETTE / EDITORIAL", smallPaint, margin, margin + 34f * scale, width - margin)
-        drawPhotoFit(canvas, imageRect)
+        drawPhotoInRegion(canvas, imageRect)
 
         val sideLeft = width - margin - sideWidth
         drawTextBlock(canvas, title, titlePaint, sideLeft, margin + 70f * scale, width - margin, 3)
@@ -177,12 +192,16 @@ class PaletteCardView @JvmOverloads constructor(
             }
         }
 
-        val infoTop = height - 242f * scale
+        val infoLines = metadataInfoLines()
+        val lineHeight = 30f * scale
+        val infoBlockHeight = infoLines.size * lineHeight
+        val infoTop = height - (if (signature.isNotEmpty()) 112f else 78f) * scale - infoBlockHeight
         rulePaint.color = Color.rgb(80, 78, 72)
-        canvas.drawLine(sideLeft, infoTop - 30f * scale, width - margin, infoTop - 30f * scale, rulePaint)
-        if (showExif) {
-            val used = drawTextBlock(canvas, metadata.deviceText(), bodyPaint, sideLeft, infoTop, width - margin, 2)
-            drawTextBlock(canvas, metadata.exposureText(), smallPaint, sideLeft, infoTop + used + 10f * scale, width - margin, 3)
+        canvas.drawLine(sideLeft, infoTop - 20f * scale, width - margin, infoTop - 20f * scale, rulePaint)
+        var y = infoTop
+        infoLines.forEach { line ->
+            drawSingleLine(canvas, line, bodyPaint, sideLeft, y, width - margin)
+            y += lineHeight
         }
         if (signature.isNotEmpty()) {
             drawSingleLine(canvas, signature, signaturePaint, sideLeft, height - 78f * scale, width - margin)
@@ -201,18 +220,23 @@ class PaletteCardView @JvmOverloads constructor(
         palettePaint.color = palette[2]
         canvas.drawCircle(width - margin - 22f * scale, 72f * scale, 20f * scale, palettePaint)
 
+        val infoLines = metadataInfoLines()
+        val infoBlockHeight = infoLines.size * 30f * scale
         val imageTop = 184f * scale
-        var imageBottom = height - 320f * scale
+        var imageBottom = height - 240f * scale - infoBlockHeight
         if (imageBottom < imageTop + 160f * scale) imageBottom = imageTop + 160f * scale
         val imageRect = RectF(margin, imageTop, width - margin, imageBottom)
         rulePaint.color = Color.rgb(222, 217, 207)
         canvas.drawRect(imageRect.left - 16f * scale, imageRect.top - 16f * scale, imageRect.right + 16f * scale, imageRect.bottom + 16f * scale, rulePaint)
-        drawPhotoFit(canvas, imageRect)
+        drawPhotoInRegion(canvas, imageRect)
 
         val paletteTop = imageRect.bottom + 46f * scale
         drawHorizontalPalette(canvas, margin, paletteTop, width - margin, 78f * scale, showHex, scale)
-        val bottomY = paletteTop + (if (showHex) 138f else 104f) * scale
-        drawTextBlock(canvas, PhotoMetadata.joinNonEmpty(metadata.date, if (showExif) metadata.exposureText() else ""), bodyPaint, margin, bottomY - 28f * scale, width - margin, 2)
+        var infoY = paletteTop + (if (showHex) 138f else 104f) * scale
+        infoLines.forEach { line ->
+            drawSingleLine(canvas, line, bodyPaint, margin, infoY, width - margin)
+            infoY += 28f * scale
+        }
         drawSingleLine(canvas, metadata.place, smallPaint, margin, height - 66f * scale, width - margin)
         drawSignature(canvas, width, height, margin, scale)
     }
@@ -228,10 +252,20 @@ class PaletteCardView @JvmOverloads constructor(
         }
     }
 
-    private fun drawPhotoFit(canvas: Canvas, target: RectF) {
+    private fun drawPhotoInRegion(canvas: Canvas, target: RectF) {
         canvas.drawRect(target, placeholderPaint)
         val bitmap = photo
         if (bitmap == null || bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0) return
+        if (ratioId == RATIO_ORIGINAL) {
+            // Original ratio: card already follows photo aspect, fit the photo into the region.
+            drawPhotoFit(canvas, bitmap, target)
+        } else {
+            // Fixed poster ratio: fill the region using center-crop so the poster ratio is stable.
+            drawPhotoCenterCrop(canvas, bitmap, target)
+        }
+    }
+
+    private fun drawPhotoFit(canvas: Canvas, bitmap: Bitmap, target: RectF) {
         val sourceRatio = bitmap.width / bitmap.height.toFloat()
         val targetRatio = target.width() / target.height()
         val fitted = RectF(target)
@@ -247,6 +281,37 @@ class PaletteCardView @JvmOverloads constructor(
         sourceRect.set(0, 0, bitmap.width, bitmap.height)
         destinationRect.set(fitted)
         canvas.drawBitmap(bitmap, sourceRect, destinationRect, imagePaint)
+    }
+
+    private fun drawPhotoCenterCrop(canvas: Canvas, bitmap: Bitmap, target: RectF) {
+        val sourceRatio = bitmap.width / bitmap.height.toFloat()
+        val targetRatio = target.width() / target.height()
+        val src = Rect()
+        if (sourceRatio > targetRatio) {
+            // Photo is wider than target: crop left/right
+            val cropWidth = (bitmap.height * targetRatio).roundToInt()
+            val cropX = ((bitmap.width - cropWidth) / 2f).roundToInt()
+            src.set(cropX, 0, cropX + cropWidth, bitmap.height)
+        } else {
+            // Photo is taller than target: crop top/bottom
+            val cropHeight = (bitmap.width / targetRatio).roundToInt()
+            val cropY = ((bitmap.height - cropHeight) / 2f).roundToInt()
+            src.set(0, cropY, bitmap.width, cropY + cropHeight)
+        }
+        val save = canvas.save()
+        canvas.clipRect(target)
+        destinationRect.set(target)
+        canvas.drawBitmap(bitmap, src, destinationRect, imagePaint)
+        canvas.restoreToCount(save)
+    }
+
+    private fun metadataInfoLines(): List<String> {
+        val lines = mutableListOf<String>()
+        // Each enabled section occupies its own line: 参数 / 镜头 / 相机
+        if (showExposure) metadata.exposureText().takeIf { it.isNotEmpty() }?.let { lines += it }
+        if (showLens) metadata.lens.takeIf { it.isNotEmpty() }?.let { lines += it }
+        if (showCamera) metadata.camera.takeIf { it.isNotEmpty() }?.let { lines += it }
+        return lines
     }
 
     private fun drawSignature(canvas: Canvas, width: Int, height: Int, margin: Float, scale: Float) {

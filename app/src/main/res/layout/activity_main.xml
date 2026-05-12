@@ -145,11 +145,40 @@
 
             <TextView
                 style="@style/PhotoPaletteSectionTitle"
-                android:text="模板" />
+                android:text="编辑选项" />
+
+            <LinearLayout
+                android:id="@+id/optionTabRow"
+                style="@style/PhotoPaletteControlRow"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_input"
+                android:padding="4dp">
+
+                <Button
+                    android:id="@+id/tabTemplateButton"
+                    style="@style/PhotoPaletteOptionButton"
+                    android:layout_marginTop="0dp" />
+
+                <Button
+                    android:id="@+id/tabRatioButton"
+                    style="@style/PhotoPaletteOptionButton"
+                    android:layout_marginTop="0dp" />
+
+                <Button
+                    android:id="@+id/tabDisplayButton"
+                    style="@style/PhotoPaletteOptionButton"
+                    android:layout_marginTop="0dp" />
+
+                <Button
+                    android:id="@+id/tabExportButton"
+                    style="@style/PhotoPaletteOptionButton"
+                    android:layout_marginTop="0dp" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/templateRow"
-                style="@style/PhotoPaletteControlRow">
+                style="@style/PhotoPaletteControlRow"
+                android:layout_marginTop="10dp">
 
                 <Button
                     android:id="@+id/minimalTemplateButton"
@@ -164,13 +193,11 @@
                     style="@style/PhotoPaletteOptionButton" />
             </LinearLayout>
 
-            <TextView
-                style="@style/PhotoPaletteSectionTitle"
-                android:text="比例" />
-
             <LinearLayout
                 android:id="@+id/ratioRow"
-                style="@style/PhotoPaletteControlRow">
+                style="@style/PhotoPaletteControlRow"
+                android:layout_marginTop="10dp"
+                android:visibility="gone">
 
                 <Button
                     android:id="@+id/originalRatioButton"
@@ -193,16 +220,22 @@
                     style="@style/PhotoPaletteOptionButton" />
             </LinearLayout>
 
-            <TextView
-                style="@style/PhotoPaletteSectionTitle"
-                android:text="显示" />
-
             <LinearLayout
                 android:id="@+id/displayRow"
-                style="@style/PhotoPaletteControlRow">
+                style="@style/PhotoPaletteControlRow"
+                android:layout_marginTop="10dp"
+                android:visibility="gone">
 
                 <Button
-                    android:id="@+id/displayExifButton"
+                    android:id="@+id/displayExposureButton"
+                    style="@style/PhotoPaletteOptionButton" />
+
+                <Button
+                    android:id="@+id/displayLensButton"
+                    style="@style/PhotoPaletteOptionButton" />
+
+                <Button
+                    android:id="@+id/displayCameraButton"
                     style="@style/PhotoPaletteOptionButton" />
 
                 <Button
@@ -210,13 +243,11 @@
                     style="@style/PhotoPaletteOptionButton" />
             </LinearLayout>
 
-            <TextView
-                style="@style/PhotoPaletteSectionTitle"
-                android:text="导出" />
-
             <LinearLayout
                 android:id="@+id/exportRow"
-                style="@style/PhotoPaletteControlRow">
+                style="@style/PhotoPaletteControlRow"
+                android:layout_marginTop="10dp"
+                android:visibility="gone">
 
                 <Button
                     android:id="@+id/exportJpegButton"
