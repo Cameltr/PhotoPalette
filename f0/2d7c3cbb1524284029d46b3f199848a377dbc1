@@ -1,0 +1,547 @@
+app/src/main/res/layout/activity_main.xml
+  3d06fbc4b34d9199 152-238 gitai:{"mixed_line_ranges":[],"operations":[{"operation_id":"6a056cbb3391f8d459bbc1a9","tool_type":"agent","tool_id":"Write","line_ranges":[{"Range":[152,238]}]}]}
+app/src/main/java/com/photopalette/app/template/PaletteCardView.kt
+  3d06fbc4b34d9199 15-555 gitai:{"mixed_line_ranges":[],"operations":[{"operation_id":"6a056cbb3391f8d459bbc1a9","tool_type":"agent","tool_id":"Write","line_ranges":[{"Range":[15,555]}]}]}
+app/src/main/java/com/photopalette/app/editor/EditorControls.kt
+  3d06fbc4b34d9199 29 gitai:{"mixed_line_ranges":[],"operations":[{"operation_id":"6a056cbb3391f8d459bbc1a9","tool_type":"agent","tool_id":"Write","line_ranges":[{"Single":29}]}]}
+app/src/main/java/com/photopalette/app/MainActivity.kt
+  3d06fbc4b34d9199 7-8,17,21,26-36,41,44,56-57,61,64-68,73-74,81,86,100,103,115-125,130-132,137-141,144-146,177,211,216-227,230-231,236,239,248,256,259-266,279,312,315,358-364,370-374,385-390,400,411,416,420-505,512,518-522,526-527,529-535,538,541-545 gitai:{"mixed_line_ranges":[],"operations":[{"operation_id":"6a056cbb3391f8d459bbc1a9","tool_type":"agent","tool_id":"Write","line_ranges":[{"Range":[7,8]},{"Single":17},{"Single":21},{"Range":[26,36]},{"Single":41},{"Single":44},{"Range":[56,57]},{"Single":61},{"Range":[64,68]},{"Range":[73,74]},{"Single":81},{"Single":86},{"Single":100},{"Single":103},{"Range":[115,125]},{"Range":[130,132]},{"Range":[137,141]},{"Range":[144,146]},{"Single":177},{"Single":211},{"Range":[216,227]},{"Range":[230,231]},{"Single":236},{"Single":239},{"Single":248},{"Single":256},{"Range":[259,266]},{"Single":279},{"Single":312},{"Single":315},{"Range":[358,364]},{"Range":[370,374]},{"Range":[385,390]},{"Single":400},{"Single":411},{"Single":416},{"Range":[420,505]},{"Single":512},{"Range":[518,522]},{"Range":[526,527]},{"Range":[529,535]},{"Single":538},{"Range":[541,545]}]}]}
+CHANGELOG.md
+  3d06fbc4b34d9199 1-36 gitai:{"mixed_line_ranges":[],"operations":[{"operation_id":"6a056cbb3391f8d459bbc1a9","tool_type":"agent","tool_id":"Write","line_ranges":[{"Range":[1,36]}]}]}
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "f02d7c3cbb1524284029d46b3f199848a377dbc1",
+  "prompts": {
+    "3d06fbc4b34d9199": {
+      "agent_id": {
+        "tool": "trae",
+        "id": "6a0191dd9170570be4b585e9",
+        "model": "openrouter-2o__dev"
+      },
+      "human_author": "Cameltr <66940842+Cameltr@users.noreply.github.com>",
+      "messages": [],
+      "total_additions": 275,
+      "total_deletions": 18,
+      "accepted_lines": 271,
+      "overriden_lines": 0
+    }
+  },
+  "attestation_metadata": {
+    "CHANGELOG.md": [
+      {
+        "hash": "3d06fbc4b34d9199",
+        "line_ranges": [
+          {
+            "Range": [
+              1,
+              36
+            ]
+          }
+        ],
+        "mixed_line_ranges": [],
+        "operations": [
+          {
+            "operation_id": "6a056cbb3391f8d459bbc1a9",
+            "tool_type": "agent",
+            "tool_id": "Write",
+            "line_ranges": [
+              {
+                "Range": [
+                  1,
+                  36
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "app/src/main/java/com/photopalette/app/MainActivity.kt": [
+      {
+        "hash": "3d06fbc4b34d9199",
+        "line_ranges": [
+          {
+            "Range": [
+              7,
+              8
+            ]
+          },
+          {
+            "Single": 17
+          },
+          {
+            "Single": 21
+          },
+          {
+            "Range": [
+              26,
+              36
+            ]
+          },
+          {
+            "Single": 41
+          },
+          {
+            "Single": 44
+          },
+          {
+            "Range": [
+              56,
+              57
+            ]
+          },
+          {
+            "Single": 61
+          },
+          {
+            "Range": [
+              64,
+              68
+            ]
+          },
+          {
+            "Range": [
+              73,
+              74
+            ]
+          },
+          {
+            "Single": 81
+          },
+          {
+            "Single": 86
+          },
+          {
+            "Single": 100
+          },
+          {
+            "Single": 103
+          },
+          {
+            "Range": [
+              115,
+              125
+            ]
+          },
+          {
+            "Range": [
+              130,
+              132
+            ]
+          },
+          {
+            "Range": [
+              137,
+              141
+            ]
+          },
+          {
+            "Range": [
+              144,
+              146
+            ]
+          },
+          {
+            "Single": 177
+          },
+          {
+            "Single": 211
+          },
+          {
+            "Range": [
+              216,
+              227
+            ]
+          },
+          {
+            "Range": [
+              230,
+              231
+            ]
+          },
+          {
+            "Single": 236
+          },
+          {
+            "Single": 239
+          },
+          {
+            "Single": 248
+          },
+          {
+            "Single": 256
+          },
+          {
+            "Range": [
+              259,
+              266
+            ]
+          },
+          {
+            "Single": 279
+          },
+          {
+            "Single": 312
+          },
+          {
+            "Single": 315
+          },
+          {
+            "Range": [
+              358,
+              364
+            ]
+          },
+          {
+            "Range": [
+              370,
+              374
+            ]
+          },
+          {
+            "Range": [
+              385,
+              390
+            ]
+          },
+          {
+            "Single": 400
+          },
+          {
+            "Single": 411
+          },
+          {
+            "Single": 416
+          },
+          {
+            "Range": [
+              420,
+              505
+            ]
+          },
+          {
+            "Single": 512
+          },
+          {
+            "Range": [
+              518,
+              522
+            ]
+          },
+          {
+            "Range": [
+              526,
+              527
+            ]
+          },
+          {
+            "Range": [
+              529,
+              535
+            ]
+          },
+          {
+            "Single": 538
+          },
+          {
+            "Range": [
+              541,
+              545
+            ]
+          }
+        ],
+        "mixed_line_ranges": [],
+        "operations": [
+          {
+            "operation_id": "6a056cbb3391f8d459bbc1a9",
+            "tool_type": "agent",
+            "tool_id": "Write",
+            "line_ranges": [
+              {
+                "Range": [
+                  7,
+                  8
+                ]
+              },
+              {
+                "Single": 17
+              },
+              {
+                "Single": 21
+              },
+              {
+                "Range": [
+                  26,
+                  36
+                ]
+              },
+              {
+                "Single": 41
+              },
+              {
+                "Single": 44
+              },
+              {
+                "Range": [
+                  56,
+                  57
+                ]
+              },
+              {
+                "Single": 61
+              },
+              {
+                "Range": [
+                  64,
+                  68
+                ]
+              },
+              {
+                "Range": [
+                  73,
+                  74
+                ]
+              },
+              {
+                "Single": 81
+              },
+              {
+                "Single": 86
+              },
+              {
+                "Single": 100
+              },
+              {
+                "Single": 103
+              },
+              {
+                "Range": [
+                  115,
+                  125
+                ]
+              },
+              {
+                "Range": [
+                  130,
+                  132
+                ]
+              },
+              {
+                "Range": [
+                  137,
+                  141
+                ]
+              },
+              {
+                "Range": [
+                  144,
+                  146
+                ]
+              },
+              {
+                "Single": 177
+              },
+              {
+                "Single": 211
+              },
+              {
+                "Range": [
+                  216,
+                  227
+                ]
+              },
+              {
+                "Range": [
+                  230,
+                  231
+                ]
+              },
+              {
+                "Single": 236
+              },
+              {
+                "Single": 239
+              },
+              {
+                "Single": 248
+              },
+              {
+                "Single": 256
+              },
+              {
+                "Range": [
+                  259,
+                  266
+                ]
+              },
+              {
+                "Single": 279
+              },
+              {
+                "Single": 312
+              },
+              {
+                "Single": 315
+              },
+              {
+                "Range": [
+                  358,
+                  364
+                ]
+              },
+              {
+                "Range": [
+                  370,
+                  374
+                ]
+              },
+              {
+                "Range": [
+                  385,
+                  390
+                ]
+              },
+              {
+                "Single": 400
+              },
+              {
+                "Single": 411
+              },
+              {
+                "Single": 416
+              },
+              {
+                "Range": [
+                  420,
+                  505
+                ]
+              },
+              {
+                "Single": 512
+              },
+              {
+                "Range": [
+                  518,
+                  522
+                ]
+              },
+              {
+                "Range": [
+                  526,
+                  527
+                ]
+              },
+              {
+                "Range": [
+                  529,
+                  535
+                ]
+              },
+              {
+                "Single": 538
+              },
+              {
+                "Range": [
+                  541,
+                  545
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "app/src/main/java/com/photopalette/app/editor/EditorControls.kt": [
+      {
+        "hash": "3d06fbc4b34d9199",
+        "line_ranges": [
+          {
+            "Single": 29
+          }
+        ],
+        "mixed_line_ranges": [],
+        "operations": [
+          {
+            "operation_id": "6a056cbb3391f8d459bbc1a9",
+            "tool_type": "agent",
+            "tool_id": "Write",
+            "line_ranges": [
+              {
+                "Single": 29
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "app/src/main/java/com/photopalette/app/template/PaletteCardView.kt": [
+      {
+        "hash": "3d06fbc4b34d9199",
+        "line_ranges": [
+          {
+            "Range": [
+              15,
+              555
+            ]
+          }
+        ],
+        "mixed_line_ranges": [],
+        "operations": [
+          {
+            "operation_id": "6a056cbb3391f8d459bbc1a9",
+            "tool_type": "agent",
+            "tool_id": "Write",
+            "line_ranges": [
+              {
+                "Range": [
+                  15,
+                  555
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "app/src/main/res/layout/activity_main.xml": [
+      {
+        "hash": "3d06fbc4b34d9199",
+        "line_ranges": [
+          {
+            "Range": [
+              152,
+              238
+            ]
+          }
+        ],
+        "mixed_line_ranges": [],
+        "operations": [
+          {
+            "operation_id": "6a056cbb3391f8d459bbc1a9",
+            "tool_type": "agent",
+            "tool_id": "Write",
+            "line_ranges": [
+              {
+                "Range": [
+                  152,
+                  238
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "remote_transcripts": {
+    "3d06fbc4b34d9199": {
+      "tool": "trae",
+      "conversation_id": "6a0191dd9170570be4b585e9",
+      "session_id": "6a0191dd9170570be4b585e9",
+      "status": "remote_only",
+      "message": "Remote transcript resolution is not implemented yet for TRAE prompts."
+    }
+  }
+}
