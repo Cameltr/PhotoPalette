@@ -1,4 +1,4 @@
-package com.photopalette.app
+package com.photopalette.app.model
 
 data class PhotoMetadata(
     val place: String = "",

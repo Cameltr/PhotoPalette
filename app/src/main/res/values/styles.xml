@@ -35,31 +35,27 @@
         <item name="android:orientation">horizontal</item>
     </style>
 
-    <style name="PhotoPaletteOptionButton">
+    <style name="PhotoPaletteTextOption">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_height">38dp</item>
         <item name="android:layout_marginStart">4dp</item>
-        <item name="android:layout_marginTop">0dp</item>
         <item name="android:layout_marginEnd">4dp</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:background">@drawable/bg_option_chip</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textColor">#BFD0D7</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#A9BAC1</item>
+        <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="PhotoPaletteBottomTabButton">
+    <style name="PhotoPaletteTopTab">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_height">46dp</item>
         <item name="android:layout_marginStart">2dp</item>
         <item name="android:layout_marginEnd">2dp</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:background">@drawable/bg_option_chip</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textColor">#BFD0D7</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#8EA4AE</item>
+        <item name="android:textSize">15sp</item>
     </style>
 </resources>

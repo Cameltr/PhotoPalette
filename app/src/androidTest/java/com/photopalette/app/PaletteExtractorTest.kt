@@ -3,6 +3,7 @@ package com.photopalette.app
 import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.photopalette.app.palette.PaletteExtractor
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,6 +25,30 @@ class PaletteExtractorTest {
         val palette = PaletteExtractor.extract(bitmap)
 
         assertEquals(5, palette.size)
+    }
+
+    @Test
+    fun extract_withRequestedCount_returnsThatManyColors() {
+        val bitmap = Bitmap.createBitmap(90, 20, Bitmap.Config.ARGB_8888)
+        val colors = intArrayOf(
+            Color.rgb(20, 30, 40),
+            Color.rgb(80, 120, 180),
+            Color.rgb(180, 90, 50),
+            Color.rgb(230, 220, 190),
+            Color.rgb(40, 160, 90),
+        )
+
+        colors.forEachIndexed { index, color ->
+            for (x in index * 18 until (index + 1) * 18) {
+                for (y in 0 until bitmap.height) {
+                    bitmap.setPixel(x, y, color)
+                }
+            }
+        }
+
+        val palette = PaletteExtractor.extract(bitmap, 7)
+
+        assertEquals(7, palette.size)
     }
 
     @Test

@@ -1,23 +1,28 @@
-package com.photopalette.app
+package com.photopalette.app.image
 
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import com.photopalette.app.exif.ExifMetadataReader
+import com.photopalette.app.model.PhotoMetadata
+import com.photopalette.app.palette.PaletteExtractor
 import java.io.IOException
 import kotlin.math.roundToInt
 
 internal class ImageRepository(private val context: Context) {
-    fun loadImage(uri: Uri, targetSize: Int = 2200): LoadedImage {
+    fun loadImage(uri: Uri, targetSize: Int = 2200, colorCount: Int = PaletteExtractor.DEFAULT_COLOR_COUNT): LoadedImage {
         val bitmap = decodeBitmap(uri, targetSize)
         return LoadedImage(
             bitmap = bitmap,
-            palette = PaletteExtractor.extract(bitmap),
+            palette = PaletteExtractor.extract(bitmap, colorCount),
             metadata = ExifMetadataReader.read(context, uri),
         )
     }
 
-    fun extractPalette(bitmap: Bitmap): IntArray = PaletteExtractor.extract(bitmap)
+    fun extractPalette(bitmap: Bitmap, colorCount: Int = PaletteExtractor.DEFAULT_COLOR_COUNT): IntArray {
+        return PaletteExtractor.extract(bitmap, colorCount)
+    }
 
     @Throws(IOException::class)
     private fun decodeBitmap(imageUri: Uri, targetSize: Int): Bitmap {

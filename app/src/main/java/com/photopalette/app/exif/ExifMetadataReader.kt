@@ -1,9 +1,10 @@
-package com.photopalette.app
+package com.photopalette.app.exif
 
 import android.content.Context
 import android.location.Geocoder
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
+import com.photopalette.app.model.PhotoMetadata
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Locale

@@ -1,4 +1,4 @@
-package com.photopalette.app
+package com.photopalette.app.export
 
 import android.content.ContentValues
 import android.content.Context
@@ -18,11 +18,11 @@ import java.util.Locale
 
 internal class CardExporter(private val context: Context) {
     @Throws(IOException::class)
-    fun save(bitmap: Bitmap, exportPng: Boolean): Uri? {
+    fun save(bitmap: Bitmap, exportPng: Boolean, jpegQuality: Int = 94): Uri? {
         val extension = if (exportPng) ".png" else ".jpg"
         val mimeType = if (exportPng) "image/png" else "image/jpeg"
         val format = if (exportPng) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
-        val quality = if (exportPng) 100 else 92
+        val quality = if (exportPng) 100 else jpegQuality.coerceIn(80, 100)
         val fileName = "PhotoPalette_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}$extension"
 
         if (Build.VERSION.SDK_INT >= 29) {

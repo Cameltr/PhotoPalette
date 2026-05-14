@@ -1,4 +1,4 @@
-package com.photopalette.app
+package com.photopalette.app.template
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -12,7 +12,10 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
+import com.photopalette.app.model.PhotoMetadata
+import com.photopalette.app.palette.PaletteExtractor
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -35,6 +38,12 @@ class PaletteCardView @JvmOverloads constructor(
     private val signaturePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(30, 30, 30) }
     private val sourceRect = Rect()
     private val destinationRect = RectF()
+    private val swatchHits = mutableListOf<SwatchHit>()
+    private var swatchClickListener: ((Int) -> Unit)? = null
+    private var pressedSwatchIndex: Int = -1
+    private val touchSlop = android.view.ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    private var pressDownX = 0f
+    private var pressDownY = 0f
 
     private var photo: Bitmap? = null
     private var palette = PaletteExtractor.FALLBACK.copyOf()
@@ -47,7 +56,9 @@ class PaletteCardView @JvmOverloads constructor(
     private var showLens = true
     private var showCamera = true
     private var showHex = false
+    private var paletteCount = PaletteExtractor.DEFAULT_COLOR_COUNT
     private var nightMode = true
+    private var recordSwatchHits: Boolean = false
 
     fun setPhoto(photo: Bitmap?) {
         this.photo = photo
@@ -56,7 +67,7 @@ class PaletteCardView @JvmOverloads constructor(
     }
 
     fun setPalette(palette: IntArray?) {
-        this.palette = if (palette != null && palette.size >= 5) palette.copyOf() else PaletteExtractor.FALLBACK.copyOf()
+        this.palette = if (palette != null && palette.isNotEmpty()) palette.copyOf() else PaletteExtractor.FALLBACK.copyOf()
         invalidate()
     }
 
@@ -102,15 +113,73 @@ class PaletteCardView @JvmOverloads constructor(
         invalidate()
     }
 
+    fun setPaletteCount(paletteCount: Int) {
+        this.paletteCount = paletteCount.coerceIn(PaletteExtractor.MIN_COLOR_COUNT, PaletteExtractor.MAX_COLOR_COUNT)
+        invalidate()
+    }
+
     fun setNightMode(nightMode: Boolean) {
         this.nightMode = nightMode
         invalidate()
     }
 
-    fun renderToBitmap(): Bitmap {
-        val exportHeight = max(1, (EXPORT_WIDTH * cardRatio()).roundToInt())
-        return Bitmap.createBitmap(EXPORT_WIDTH, exportHeight, Bitmap.Config.ARGB_8888).also {
-            drawCard(Canvas(it), EXPORT_WIDTH, exportHeight)
+    fun setOnSwatchClickListener(listener: ((Int) -> Unit)?) {
+        this.swatchClickListener = listener
+        isClickable = listener != null
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (swatchClickListener == null || swatchHits.isEmpty()) return super.onTouchEvent(event)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                pressDownX = event.x
+                pressDownY = event.y
+                pressedSwatchIndex = swatchAt(event.x, event.y)
+                return pressedSwatchIndex >= 0 || super.onTouchEvent(event)
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val dx = event.x - pressDownX
+                val dy = event.y - pressDownY
+                if (dx * dx + dy * dy > touchSlop * touchSlop) pressedSwatchIndex = -1
+            }
+            MotionEvent.ACTION_UP -> {
+                val released = swatchAt(event.x, event.y)
+                if (released >= 0 && released == pressedSwatchIndex) {
+                    swatchClickListener?.invoke(visiblePalette()[released])
+                    performClick()
+                    pressedSwatchIndex = -1
+                    return true
+                }
+                pressedSwatchIndex = -1
+            }
+            MotionEvent.ACTION_CANCEL -> pressedSwatchIndex = -1
+        }
+        return super.onTouchEvent(event)
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
+    }
+
+    private fun swatchAt(x: Float, y: Float): Int {
+        for (hit in swatchHits) {
+            if (hit.rect.contains(x, y)) return hit.index
+        }
+        return -1
+    }
+
+    fun renderToBitmap(outputWidth: Int = EXPORT_WIDTH): Bitmap {
+        val safeWidth = outputWidth.coerceAtLeast(EXPORT_WIDTH)
+        val exportHeight = max(1, (safeWidth * cardRatio()).roundToInt())
+        return Bitmap.createBitmap(safeWidth, exportHeight, Bitmap.Config.ARGB_8888).also {
+            val previous = recordSwatchHits
+            recordSwatchHits = false
+            try {
+                drawCard(Canvas(it), safeWidth, exportHeight)
+            } finally {
+                recordSwatchHits = previous
+            }
         }
     }
 
@@ -122,6 +191,8 @@ class PaletteCardView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        recordSwatchHits = true
+        swatchHits.clear()
         drawCard(canvas, width, height)
     }
 
@@ -202,15 +273,20 @@ class PaletteCardView @JvmOverloads constructor(
         val railLeft = width - margin - railWidth
         val railTop = imageRect.top - 18f * scale
         val railBottom = imageRect.bottom + 18f * scale
-        val swatchHeight = (railBottom - railTop) / 5f
-        repeat(5) { index ->
-            palettePaint.color = palette[index]
+        val colors = visiblePalette()
+        val swatchHeight = (railBottom - railTop) / colors.size
+        colors.forEachIndexed { index, color ->
+            palettePaint.color = color
             val top = railTop + index * swatchHeight
-            canvas.drawRect(railLeft, top, railLeft + railWidth, top + swatchHeight - 3f * scale, palettePaint)
+            val swatchBottom = top + swatchHeight - 3f * scale
+            canvas.drawRect(railLeft, top, railLeft + railWidth, swatchBottom, palettePaint)
             if (showHex) {
-                smallPaint.color = readableTextColor(palette[index])
-                drawSingleLine(canvas, hex(palette[index]), smallPaint, railLeft + 8f * scale, top + swatchHeight - 16f * scale, railLeft + railWidth - 8f * scale)
+                smallPaint.color = readableTextColor(color)
+                drawSingleLine(canvas, hex(color), smallPaint, railLeft + 8f * scale, top + swatchHeight - 16f * scale, railLeft + railWidth - 8f * scale)
                 smallPaint.color = if (dark) 0xFF78868C.toInt() else 0xFF7A8589.toInt()
+            }
+            if (recordSwatchHits) {
+                swatchHits += SwatchHit(index, RectF(railLeft, top, railLeft + railWidth, swatchBottom))
             }
         }
 
@@ -228,7 +304,7 @@ class PaletteCardView @JvmOverloads constructor(
             drawSingleLine(canvas, PhotoMetadata.joinNonEmpty(metadata.place, metadata.date).ifEmpty { "LOCAL COLOR ANALYSIS" }, bodyPaint, margin, infoY, width - margin)
         }
 
-        accentPaint.color = palette[4]
+        accentPaint.color = visiblePalette().last()
         canvas.drawRect(width - margin - 110f * scale, height - 84f * scale, width - margin, height - 76f * scale, accentPaint)
         drawSignature(canvas, width, height, margin, scale)
     }
@@ -250,7 +326,7 @@ class PaletteCardView @JvmOverloads constructor(
 
         val sideLeft = width - margin - sideWidth
         drawTextBlock(canvas, title, titlePaint, sideLeft, margin + 70f * scale, width - margin, 3)
-        palettePaint.color = palette[3]
+        palettePaint.color = visiblePalette().getOrElse(3) { visiblePalette().last() }
         canvas.drawRect(sideLeft, margin + 188f * scale, sideLeft + 52f * scale, margin + 198f * scale, palettePaint)
         PhotoMetadata.joinNonEmpty(metadata.place, metadata.date).takeIf { it.isNotEmpty() }?.let {
             drawTextBlock(canvas, it, bodyPaint, sideLeft, margin + 230f * scale, width - margin, 2)
@@ -258,13 +334,14 @@ class PaletteCardView @JvmOverloads constructor(
 
         val paletteTop = margin + 330f * scale
         val swatchHeight = max(52f * scale, kotlin.math.min(78f * scale, (height - paletteTop - 330f * scale) / 5f))
-        repeat(5) { index ->
-            palettePaint.color = palette[index]
+        val colors = visiblePalette()
+        repeat(colors.size) { index ->
+            palettePaint.color = colors[index]
             val top = paletteTop + index * (swatchHeight + 8f * scale)
             canvas.drawRect(sideLeft, top, width - margin, top + swatchHeight, palettePaint)
             if (showHex) {
-                smallPaint.color = readableTextColor(palette[index])
-                drawSingleLine(canvas, hex(palette[index]), smallPaint, sideLeft + 12f * scale, top + swatchHeight - 18f * scale, width - margin)
+                smallPaint.color = readableTextColor(colors[index])
+                drawSingleLine(canvas, hex(colors[index]), smallPaint, sideLeft + 12f * scale, top + swatchHeight - 18f * scale, width - margin)
                 smallPaint.color = Color.rgb(156, 150, 140)
             }
         }
@@ -294,7 +371,7 @@ class PaletteCardView @JvmOverloads constructor(
         val heading = if (metadata.place.isNotEmpty()) "${metadata.place} Palette" else "Today's Palette"
         drawSingleLine(canvas, "CITY COLOR STUDY", smallPaint, margin, 66f * scale, width - margin)
         drawTextBlock(canvas, title.ifEmpty { heading }, titlePaint, margin, 98f * scale, width - margin, 2)
-        palettePaint.color = palette[2]
+        palettePaint.color = visiblePalette().getOrElse(2) { visiblePalette().last() }
         canvas.drawCircle(width - margin - 22f * scale, 72f * scale, 20f * scale, palettePaint)
 
         val infoLines = metadataInfoLines()
@@ -319,14 +396,25 @@ class PaletteCardView @JvmOverloads constructor(
     }
 
     private fun drawHorizontalPalette(canvas: Canvas, left: Float, top: Float, right: Float, height: Float, drawHex: Boolean, scale: Float) {
-        val swatchWidth = (right - left) / 5f
-        repeat(5) { index ->
-            palettePaint.color = palette[index]
-            canvas.drawRect(left + swatchWidth * index, top, left + swatchWidth * (index + 1), top + height, palettePaint)
+        val colors = visiblePalette()
+        val swatchWidth = (right - left) / colors.size
+        colors.forEachIndexed { index, color ->
+            palettePaint.color = color
+            val swatchLeft = left + swatchWidth * index
+            val swatchRight = left + swatchWidth * (index + 1)
+            canvas.drawRect(swatchLeft, top, swatchRight, top + height, palettePaint)
             if (drawHex) {
-                drawSingleLine(canvas, hex(palette[index]), smallPaint, left + swatchWidth * index, top + height + 26f * scale, left + swatchWidth * (index + 1) - 8f * scale)
+                drawSingleLine(canvas, hex(color), smallPaint, swatchLeft, top + height + 26f * scale, swatchRight - 8f * scale)
+            }
+            if (recordSwatchHits) {
+                swatchHits += SwatchHit(index, RectF(swatchLeft, top, swatchRight, top + height))
             }
         }
+    }
+
+    private fun visiblePalette(): IntArray {
+        val targetCount = paletteCount.coerceIn(PaletteExtractor.MIN_COLOR_COUNT, PaletteExtractor.MAX_COLOR_COUNT)
+        return IntArray(targetCount) { index -> palette.getOrElse(index) { PaletteExtractor.FALLBACK[index % PaletteExtractor.FALLBACK.size] } }
     }
 
     private fun drawPhotoInRegion(canvas: Canvas, target: RectF) {
@@ -462,6 +550,8 @@ class PaletteCardView @JvmOverloads constructor(
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
+
+    private data class SwatchHit(val index: Int, val rect: RectF)
 
     companion object {
         const val EXPORT_WIDTH = 1080
