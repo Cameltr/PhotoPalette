@@ -1,0 +1,251 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/homePanel"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_home"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+<LinearLayout
+    android:id="@+id/homeContent"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="18dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="104dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/homeTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:text="PhotoPalette"
+            android:textColor="#F2F7F9"
+            android:textSize="22sp" />
+
+        <Button
+            android:id="@+id/themeToggleButton"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_icon_button"
+            android:drawableStart="@drawable/ic_theme"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text=""
+            android:textAllCaps="false" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="1dp"
+        android:layout_height="36dp" />
+
+    <FrameLayout
+        android:id="@+id/homeLensOuter"
+        android:layout_width="172dp"
+        android:layout_height="172dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_lens_ring"
+        android:padding="22dp">
+
+        <View
+            android:id="@+id/homeLensInner"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_lens_ring" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/homeKicker"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="48dp"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:text="欢迎使用 PhotoPalette"
+        android:textColor="#F2F7F9"
+        android:textSize="19sp" />
+
+    <TextView
+        android:id="@+id/homeSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:lineSpacingExtra="5dp"
+        android:text="把照片、色票与 EXIF 参数重组为一张未来感摄影作品卡"
+        android:textColor="#94A7AF"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/pickButton"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="64dp"
+        android:background="@drawable/bg_home_button"
+        android:drawableStart="@drawable/ic_photo_select"
+        android:drawablePadding="12dp"
+        android:fontFamily="sans-serif-medium"
+        android:paddingStart="26dp"
+        android:paddingEnd="26dp"
+        android:text="导入照片"
+        android:textAllCaps="false"
+        android:textColor="#081015"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/privacyText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:text="照片仅在本地处理，不会上传到服务器"
+        android:textColor="#6F8189"
+        android:textSize="12sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="26dp"
+        android:background="#1A34414A" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/recentTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:text="最近作品"
+            android:textColor="#E7F1F4"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/recentAction"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="查看全部"
+            android:textColor="#56DDFC"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="112dp"
+        android:layout_marginTop="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/recentCard1"
+            android:layout_width="0dp"
+            android:layout_height="112dp"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_recent_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/recentThumb1"
+                android:layout_width="match_parent"
+                android:layout_height="78dp"
+                android:background="@drawable/bg_recent_thumb"
+                android:scaleType="centerCrop" />
+
+            <TextView
+                android:id="@+id/recentTime1"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="暂无作品"
+                android:textColor="#D8E5E9"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/recentCard2"
+            android:layout_width="0dp"
+            android:layout_height="112dp"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_recent_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/recentThumb2"
+                android:layout_width="match_parent"
+                android:layout_height="78dp"
+                android:background="@drawable/bg_recent_thumb_alt"
+                android:scaleType="centerCrop" />
+
+            <TextView
+                android:id="@+id/recentTime2"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="点击下方按钮开始"
+                android:textColor="#D8E5E9"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/recentCard3"
+            android:layout_width="0dp"
+            android:layout_height="112dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_recent_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/recentThumb3"
+                android:layout_width="match_parent"
+                android:layout_height="78dp"
+                android:background="@drawable/bg_recent_thumb"
+                android:scaleType="centerCrop" />
+
+            <TextView
+                android:id="@+id/recentTime3"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="作品将自动收藏"
+                android:textColor="#D8E5E9"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <Space
+        android:layout_width="1dp"
+        android:layout_height="24dp" />
+</LinearLayout>
+</ScrollView>

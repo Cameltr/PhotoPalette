@@ -207,31 +207,44 @@ class PaletteCardView @JvmOverloads constructor(
     }
 
     private fun drawMinimal(canvas: Canvas, width: Int, height: Int, scale: Float) {
-        backgroundPaint.color = Color.WHITE
+        val dark = nightMode
+        backgroundPaint.color = if (dark) 0xFF101413.toInt() else blendColors(visiblePalette().last(), Color.WHITE, 0.08f)
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
-        setTextColors(0xFF121212.toInt(), 0xFF4E4E4E.toInt(), 0xFF6E6E6E.toInt(), 0xFF1E1E1E.toInt())
+        setTextColors(
+            if (dark) 0xFFF5F1E8.toInt() else 0xFF141414.toInt(),
+            if (dark) 0xFFC7C1B6.toInt() else 0xFF56524B.toInt(),
+            if (dark) 0xFF8F887D.toInt() else 0xFF80786E.toInt(),
+            if (dark) 0xFFF5F1E8.toInt() else 0xFF1E1E1E.toInt(),
+        )
+        titlePaint.textSize = 42f * scale
+        bodyPaint.textSize = 22f * scale
+        smallPaint.textSize = 17f * scale
+        signaturePaint.textSize = 23f * scale
 
-        val margin = 72f * scale
-        val imageTop = 72f * scale
-        val paletteHeight = 72f * scale
-        val infoLines = metadataInfoLines()
-        val infoReserved = (if (showHex) 322f else 282f) * scale + infoLines.size * 30f * scale
-        var imageBottom = height - infoReserved
-        if (imageBottom < imageTop + 160f * scale) imageBottom = imageTop + 160f * scale
-        val imageRect = RectF(margin, imageTop, width - margin, imageBottom)
+        val outerMargin = 48f * scale
+        val frameRect = RectF(outerMargin, 42f * scale, width - outerMargin, height - 38f * scale)
+        accentPaint.color = if (dark) 0xFF151A18.toInt() else 0xFFFFFCF5.toInt()
+        canvas.drawRect(frameRect, accentPaint)
+        drawStrokeRect(canvas, frameRect, if (dark) 0xFF303832.toInt() else 0xFFDDD5C8.toInt(), 1.1f * scale)
+
+        val contentLeft = frameRect.left + 30f * scale
+        val contentRight = frameRect.right - 30f * scale
+        val infoReserved = (if (showHex) 326f else 266f) * scale
+        val imageTop = frameRect.top + 36f * scale
+        val paletteHeight = 18f * scale
+        val imageBottom = max(imageTop + 180f * scale, frameRect.bottom - infoReserved)
+        val imageRect = RectF(contentLeft, imageTop, contentRight, imageBottom)
         drawPhotoInRegion(canvas, imageRect)
 
-        val paletteTop = imageRect.bottom + 42f * scale
-        drawHorizontalPalette(canvas, margin, paletteTop, width - margin, paletteHeight, showHex, scale)
+        val paletteTop = imageRect.bottom + 26f * scale
+        drawSegmentedPalette(canvas, contentLeft, paletteTop, contentLeft + (contentRight - contentLeft) * 0.86f, paletteHeight, 0f, showHex, scale)
 
-        val titleY = paletteTop + paletteHeight + (if (showHex) 88f else 62f) * scale
-        drawSingleLine(canvas, title, titlePaint, margin, titleY, width - margin)
-        var infoY = titleY + 26f * scale
-        infoLines.forEach { line ->
-            drawSingleLine(canvas, line, bodyPaint, margin, infoY, width - margin)
-            infoY += 28f * scale
-        }
-        drawSignature(canvas, width, height, margin, scale)
+        val titleTop = paletteTop + paletteHeight + (if (showHex) 46f else 32f) * scale
+        val titleHeight = drawTextBlock(canvas, title, titlePaint, contentLeft, titleTop, contentRight, 2)
+        val metaTop = titleTop + titleHeight + 16f * scale
+        drawSingleLine(canvas, compactMetadataLine(), bodyPaint, contentLeft, metaTop + bodyPaint.textSize, contentRight)
+        drawSingleLine(canvas, "LOCAL COLOR STUDY", smallPaint, contentLeft, frameRect.bottom - 30f * scale, contentRight)
+        drawSignature(canvas, width, height, contentLeft, scale)
     }
 
     private fun drawChromaMagazine(canvas: Canvas, width: Int, height: Int, scale: Float) {
@@ -245,26 +258,30 @@ class PaletteCardView @JvmOverloads constructor(
             if (dark) 0xFFEAF0F1.toInt() else 0xFF171A1C.toInt(),
         )
 
-        val margin = 70f * scale
-        val railWidth = 68f * scale
-        val imageTop = 142f * scale
+        titlePaint.textSize = 44f * scale
+        bodyPaint.textSize = 23f * scale
+        smallPaint.textSize = 17f * scale
+        signaturePaint.textSize = 22f * scale
+
+        val margin = 58f * scale
+        val railWidth = 76f * scale
+        val imageTop = 128f * scale
         val imageLeft = margin
-        val imageRight = width - margin - railWidth - 28f * scale
-        val infoLines = metadataInfoLines()
-        val footerTop = height - (178f + infoLines.size * 24f) * scale
-        var imageBottom = footerTop - 54f * scale
-        if (imageBottom < imageTop + 180f * scale) imageBottom = imageTop + 180f * scale
+        val imageRight = width - margin - railWidth - 26f * scale
+        val footerTop = height - 190f * scale
+        val imageBottom = max(imageTop + 180f * scale, footerTop - 42f * scale)
         val imageRect = RectF(imageLeft, imageTop, imageRight, imageBottom)
 
         accentPaint.color = if (dark) 0xFF12191D.toInt() else 0xFFE9EEF0.toInt()
-        canvas.drawRect(0f, 0f, width.toFloat(), 34f * scale, accentPaint)
-        accentPaint.color = palette[0]
-        canvas.drawCircle(width - margin - 20f * scale, 78f * scale, 18f * scale, accentPaint)
+        canvas.drawRect(0f, 0f, width.toFloat(), 30f * scale, accentPaint)
+        accentPaint.color = visiblePalette().first()
+        canvas.drawCircle(width - margin - 16f * scale, 74f * scale, 17f * scale, accentPaint)
 
         rulePaint.color = if (dark) 0xFF26343A.toInt() else 0xFFD7DEE1.toInt()
         rulePaint.strokeWidth = 1.2f * scale
-        canvas.drawLine(margin, 82f * scale, width - margin - 58f * scale, 82f * scale, rulePaint)
-        drawSingleLine(canvas, "PHOTO PALETTE / CHROMA STUDY", smallPaint, margin, 72f * scale, width - margin)
+        canvas.drawLine(margin, 82f * scale, width - margin - 54f * scale, 82f * scale, rulePaint)
+        drawSingleLine(canvas, "PHOTO PALETTE / CHROMA STUDY", smallPaint, margin, 70f * scale, width - margin)
+        drawSingleLine(canvas, "NO. " + hex(visiblePalette().first()).removePrefix("#"), smallPaint, margin, 106f * scale, width - margin)
 
         accentPaint.color = if (dark) 0xFF11181C.toInt() else 0xFFECEFF0.toInt()
         canvas.drawRect(imageRect.left - 18f * scale, imageRect.top - 18f * scale, imageRect.right + 18f * scale, imageRect.bottom + 18f * scale, accentPaint)
@@ -273,135 +290,78 @@ class PaletteCardView @JvmOverloads constructor(
         val railLeft = width - margin - railWidth
         val railTop = imageRect.top - 18f * scale
         val railBottom = imageRect.bottom + 18f * scale
-        val colors = visiblePalette()
-        val swatchHeight = (railBottom - railTop) / colors.size
-        colors.forEachIndexed { index, color ->
-            palettePaint.color = color
-            val top = railTop + index * swatchHeight
-            val swatchBottom = top + swatchHeight - 3f * scale
-            canvas.drawRect(railLeft, top, railLeft + railWidth, swatchBottom, palettePaint)
-            if (showHex) {
-                smallPaint.color = readableTextColor(color)
-                drawSingleLine(canvas, hex(color), smallPaint, railLeft + 8f * scale, top + swatchHeight - 16f * scale, railLeft + railWidth - 8f * scale)
-                smallPaint.color = if (dark) 0xFF78868C.toInt() else 0xFF7A8589.toInt()
-            }
-            if (recordSwatchHits) {
-                swatchHits += SwatchHit(index, RectF(railLeft, top, railLeft + railWidth, swatchBottom))
-            }
-        }
+        drawVerticalPaletteRail(canvas, railLeft, railTop, railLeft + railWidth, railBottom, 4f * scale, showHex, scale)
 
         val titleTop = footerTop
-        drawTextBlock(canvas, title, titlePaint, margin, titleTop, width - margin, 2)
+        val titleHeight = drawTextBlock(canvas, title, titlePaint, margin, titleTop, width - margin, 2)
         rulePaint.color = if (dark) 0xFF2F3B40.toInt() else 0xFFD5DEE2.toInt()
-        canvas.drawLine(margin, titleTop + 82f * scale, width - margin, titleTop + 82f * scale, rulePaint)
-
-        var infoY = titleTop + 122f * scale
-        infoLines.forEach { line ->
-            drawSingleLine(canvas, line, bodyPaint, margin, infoY, width - margin)
-            infoY += 28f * scale
-        }
-        if (infoLines.isEmpty()) {
-            drawSingleLine(canvas, PhotoMetadata.joinNonEmpty(metadata.place, metadata.date).ifEmpty { "LOCAL COLOR ANALYSIS" }, bodyPaint, margin, infoY, width - margin)
-        }
+        val ruleY = titleTop + titleHeight + 18f * scale
+        canvas.drawLine(margin, ruleY, width - margin, ruleY, rulePaint)
+        drawSingleLine(canvas, compactMetadataLine(), bodyPaint, margin, ruleY + 34f * scale, width - margin)
+        drawSingleLine(canvas, "EXTRACTED FROM IMAGE COLOR FIELD", smallPaint, margin, ruleY + 62f * scale, width - margin)
 
         accentPaint.color = visiblePalette().last()
         canvas.drawRect(width - margin - 110f * scale, height - 84f * scale, width - margin, height - 76f * scale, accentPaint)
         drawSignature(canvas, width, height, margin, scale)
     }
 
-    private fun drawMagazine(canvas: Canvas, width: Int, height: Int, scale: Float) {
-        backgroundPaint.color = Color.rgb(18, 18, 17)
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
-        setTextColors(0xFFF6F2E8.toInt(), 0xFFCEC8BC.toInt(), 0xFF9C968C.toInt(), 0xFFF6F2E8.toInt())
-
-        val margin = 50f * scale
-        val gutter = 34f * scale
-        val sideWidth = max(282f * scale, width * 0.28f)
-        val imageRect = RectF(margin, margin + 62f * scale, width - margin - sideWidth - gutter, height - margin)
-        rulePaint.color = Color.rgb(246, 242, 232)
-        rulePaint.strokeWidth = 1.4f * scale
-        canvas.drawLine(margin, margin, width - margin, margin, rulePaint)
-        drawSingleLine(canvas, "PHOTO PALETTE / EDITORIAL", smallPaint, margin, margin + 34f * scale, width - margin)
-        drawPhotoInRegion(canvas, imageRect)
-
-        val sideLeft = width - margin - sideWidth
-        drawTextBlock(canvas, title, titlePaint, sideLeft, margin + 70f * scale, width - margin, 3)
-        palettePaint.color = visiblePalette().getOrElse(3) { visiblePalette().last() }
-        canvas.drawRect(sideLeft, margin + 188f * scale, sideLeft + 52f * scale, margin + 198f * scale, palettePaint)
-        PhotoMetadata.joinNonEmpty(metadata.place, metadata.date).takeIf { it.isNotEmpty() }?.let {
-            drawTextBlock(canvas, it, bodyPaint, sideLeft, margin + 230f * scale, width - margin, 2)
-        }
-
-        val paletteTop = margin + 330f * scale
-        val swatchHeight = max(52f * scale, kotlin.math.min(78f * scale, (height - paletteTop - 330f * scale) / 5f))
-        val colors = visiblePalette()
-        repeat(colors.size) { index ->
-            palettePaint.color = colors[index]
-            val top = paletteTop + index * (swatchHeight + 8f * scale)
-            canvas.drawRect(sideLeft, top, width - margin, top + swatchHeight, palettePaint)
-            if (showHex) {
-                smallPaint.color = readableTextColor(colors[index])
-                drawSingleLine(canvas, hex(colors[index]), smallPaint, sideLeft + 12f * scale, top + swatchHeight - 18f * scale, width - margin)
-                smallPaint.color = Color.rgb(156, 150, 140)
-            }
-        }
-
-        val infoLines = metadataInfoLines()
-        val lineHeight = 30f * scale
-        val infoBlockHeight = infoLines.size * lineHeight
-        val infoTop = height - (if (signature.isNotEmpty()) 112f else 78f) * scale - infoBlockHeight
-        rulePaint.color = Color.rgb(80, 78, 72)
-        canvas.drawLine(sideLeft, infoTop - 20f * scale, width - margin, infoTop - 20f * scale, rulePaint)
-        var y = infoTop
-        infoLines.forEach { line ->
-            drawSingleLine(canvas, line, bodyPaint, sideLeft, y, width - margin)
-            y += lineHeight
-        }
-        if (signature.isNotEmpty()) {
-            drawSingleLine(canvas, signature, signaturePaint, sideLeft, height - 78f * scale, width - margin)
-        }
-    }
-
     private fun drawCity(canvas: Canvas, width: Int, height: Int, scale: Float) {
-        backgroundPaint.color = Color.rgb(241, 238, 230)
+        backgroundPaint.color = if (nightMode) 0xFF1B1813.toInt() else 0xFFEDE4D5.toInt()
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
-        setTextColors(0xFF181C1A.toInt(), 0xFF50524C.toInt(), 0xFF767469.toInt(), 0xFF181C1A.toInt())
+        setTextColors(
+            if (nightMode) 0xFFF6EEDC.toInt() else 0xFF171A17.toInt(),
+            if (nightMode) 0xFFCFC3AE.toInt() else 0xFF5D5A50.toInt(),
+            if (nightMode) 0xFF9E927D.toInt() else 0xFF7A7162.toInt(),
+            if (nightMode) 0xFFF6EEDC.toInt() else 0xFF171A17.toInt(),
+        )
+        titlePaint.textSize = 43f * scale
+        bodyPaint.textSize = 22f * scale
+        smallPaint.textSize = 17f * scale
+        signaturePaint.textSize = 22f * scale
 
-        val margin = 68f * scale
-        val heading = if (metadata.place.isNotEmpty()) "${metadata.place} Palette" else "Today's Palette"
-        drawSingleLine(canvas, "CITY COLOR STUDY", smallPaint, margin, 66f * scale, width - margin)
-        drawTextBlock(canvas, title.ifEmpty { heading }, titlePaint, margin, 98f * scale, width - margin, 2)
-        palettePaint.color = visiblePalette().getOrElse(2) { visiblePalette().last() }
-        canvas.drawCircle(width - margin - 22f * scale, 72f * scale, 20f * scale, palettePaint)
+        val margin = 58f * scale
+        val paperRect = RectF(34f * scale, 34f * scale, width - 34f * scale, height - 34f * scale)
+        accentPaint.color = if (nightMode) 0xFF252016.toInt() else 0xFFF8EFE0.toInt()
+        canvas.drawRect(paperRect, accentPaint)
 
-        val infoLines = metadataInfoLines()
-        val infoBlockHeight = infoLines.size * 30f * scale
-        val imageTop = 184f * scale
-        var imageBottom = height - 240f * scale - infoBlockHeight
-        if (imageBottom < imageTop + 160f * scale) imageBottom = imageTop + 160f * scale
-        val imageRect = RectF(margin, imageTop, width - margin, imageBottom)
-        rulePaint.color = Color.rgb(222, 217, 207)
-        canvas.drawRect(imageRect.left - 16f * scale, imageRect.top - 16f * scale, imageRect.right + 16f * scale, imageRect.bottom + 16f * scale, rulePaint)
-        drawPhotoInRegion(canvas, imageRect)
+        val imageShellTop = 78f * scale
+        val textReserved = (if (showHex) 430f else 384f) * scale
+        val imageShellBottom = max(imageShellTop + 240f * scale, height - textReserved)
+        val imageShell = RectF(margin, imageShellTop, width - margin, imageShellBottom)
+        val rotation = if (ratioId == RATIO_1_1) -1.2f else -2.4f
+        val save = canvas.save()
+        canvas.rotate(rotation, imageShell.centerX(), imageShell.centerY())
+        accentPaint.color = withAlpha(Color.BLACK, if (nightMode) 64 else 28)
+        canvas.drawRect(imageShell.left + 12f * scale, imageShell.top + 14f * scale, imageShell.right + 12f * scale, imageShell.bottom + 14f * scale, accentPaint)
+        accentPaint.color = if (nightMode) 0xFF30291F.toInt() else 0xFFFFFAEF.toInt()
+        canvas.drawRect(imageShell, accentPaint)
+        drawStrokeRect(canvas, imageShell, if (nightMode) 0xFF4B4133.toInt() else 0xFFD5C5AD.toInt(), 1.2f * scale)
+        val photoInset = 24f * scale
+        drawPhotoInRegion(canvas, RectF(imageShell.left + photoInset, imageShell.top + photoInset, imageShell.right - photoInset, imageShell.bottom - photoInset))
+        canvas.restoreToCount(save)
 
-        val paletteTop = imageRect.bottom + 46f * scale
-        drawHorizontalPalette(canvas, margin, paletteTop, width - margin, 78f * scale, showHex, scale)
-        var infoY = paletteTop + (if (showHex) 138f else 104f) * scale
-        infoLines.forEach { line ->
-            drawSingleLine(canvas, line, bodyPaint, margin, infoY, width - margin)
-            infoY += 28f * scale
-        }
-        drawSingleLine(canvas, metadata.place, smallPaint, margin, height - 66f * scale, width - margin)
+        drawTape(canvas, RectF(margin - 8f * scale, imageShellTop - 16f * scale, margin + 106f * scale, imageShellTop + 16f * scale), -8f, visiblePalette().getOrElse(2) { visiblePalette().first() }, scale)
+        drawTape(canvas, RectF(width - margin - 116f * scale, imageShellBottom - 24f * scale, width - margin - 18f * scale, imageShellBottom + 10f * scale), 6f, visiblePalette().getOrElse(0) { visiblePalette().last() }, scale)
+
+        val textTop = imageShellBottom + 50f * scale
+        val heading = if (metadata.place.isNotEmpty()) "${metadata.place.uppercase()} PALETTE" else "TODAY'S PALETTE"
+        drawSingleLine(canvas, "CITY WALK / COLOR MEMORY", smallPaint, margin, textTop, width - margin)
+        val titleHeight = drawTextBlock(canvas, title.ifBlank { heading }, titlePaint, margin, textTop + 24f * scale, width - margin, 2)
+        drawSingleLine(canvas, compactMetadataLine(), bodyPaint, margin, textTop + 36f * scale + titleHeight, width - margin)
+
+        val paletteTop = textTop + 72f * scale + titleHeight
+        drawSegmentedPalette(canvas, margin, paletteTop, width - margin, 44f * scale, 8f * scale, showHex, scale)
         drawSignature(canvas, width, height, margin, scale)
     }
 
-    private fun drawHorizontalPalette(canvas: Canvas, left: Float, top: Float, right: Float, height: Float, drawHex: Boolean, scale: Float) {
+    private fun drawSegmentedPalette(canvas: Canvas, left: Float, top: Float, right: Float, height: Float, gap: Float, drawHex: Boolean, scale: Float) {
         val colors = visiblePalette()
-        val swatchWidth = (right - left) / colors.size
+        val totalGap = gap * (colors.size - 1)
+        val swatchWidth = max(1f, (right - left - totalGap) / colors.size)
         colors.forEachIndexed { index, color ->
             palettePaint.color = color
-            val swatchLeft = left + swatchWidth * index
-            val swatchRight = left + swatchWidth * (index + 1)
+            val swatchLeft = left + (swatchWidth + gap) * index
+            val swatchRight = swatchLeft + swatchWidth
             canvas.drawRect(swatchLeft, top, swatchRight, top + height, palettePaint)
             if (drawHex) {
                 drawSingleLine(canvas, hex(color), smallPaint, swatchLeft, top + height + 26f * scale, swatchRight - 8f * scale)
@@ -410,6 +370,38 @@ class PaletteCardView @JvmOverloads constructor(
                 swatchHits += SwatchHit(index, RectF(swatchLeft, top, swatchRight, top + height))
             }
         }
+    }
+
+    private fun drawVerticalPaletteRail(canvas: Canvas, left: Float, top: Float, right: Float, bottom: Float, gap: Float, drawHex: Boolean, scale: Float) {
+        val colors = visiblePalette()
+        val totalGap = gap * (colors.size - 1)
+        val swatchHeight = max(1f, (bottom - top - totalGap) / colors.size)
+        val originalSmallColor = smallPaint.color
+        colors.forEachIndexed { index, color ->
+            palettePaint.color = color
+            val swatchTop = top + (swatchHeight + gap) * index
+            val swatchBottom = swatchTop + swatchHeight
+            canvas.drawRect(left, swatchTop, right, swatchBottom, palettePaint)
+            if (drawHex && swatchHeight > 32f * scale) {
+                smallPaint.color = readableTextColor(color)
+                drawSingleLine(canvas, hex(color), smallPaint, left + 8f * scale, swatchBottom - 14f * scale, right - 8f * scale)
+            }
+            if (recordSwatchHits) {
+                swatchHits += SwatchHit(index, RectF(left, swatchTop, right, swatchBottom))
+            }
+        }
+        smallPaint.color = originalSmallColor
+    }
+
+    private fun drawTape(canvas: Canvas, rect: RectF, degrees: Float, color: Int, scale: Float) {
+        val save = canvas.save()
+        canvas.rotate(degrees, rect.centerX(), rect.centerY())
+        accentPaint.color = withAlpha(color, 218)
+        canvas.drawRect(rect, accentPaint)
+        rulePaint.color = withAlpha(Color.WHITE, 62)
+        rulePaint.strokeWidth = 1f * scale
+        canvas.drawLine(rect.left + 8f * scale, rect.centerY(), rect.right - 8f * scale, rect.centerY(), rulePaint)
+        canvas.restoreToCount(save)
     }
 
     private fun visiblePalette(): IntArray {
@@ -470,13 +462,14 @@ class PaletteCardView @JvmOverloads constructor(
         canvas.restoreToCount(save)
     }
 
-    private fun metadataInfoLines(): List<String> {
-        val lines = mutableListOf<String>()
-        // Each enabled section occupies its own line: 参数 / 镜头 / 相机
-        if (showExposure) metadata.exposureText().takeIf { it.isNotEmpty() }?.let { lines += it }
-        if (showLens) metadata.lens.takeIf { it.isNotEmpty() }?.let { lines += it }
-        if (showCamera) metadata.camera.takeIf { it.isNotEmpty() }?.let { lines += it }
-        return lines
+    private fun compactMetadataLine(): String {
+        val primary = PhotoMetadata.joinNonEmpty(metadata.place, metadata.date)
+        val technical = PhotoMetadata.joinNonEmpty(
+            if (showCamera) metadata.camera else "",
+            if (showLens) metadata.lens else "",
+            if (showExposure) metadata.exposureText() else "",
+        )
+        return PhotoMetadata.joinNonEmpty(primary, technical).ifEmpty { "LOCAL COLOR STUDY" }
     }
 
     private fun drawSignature(canvas: Canvas, width: Int, height: Int, margin: Float, scale: Float) {
@@ -520,6 +513,29 @@ class PaletteCardView @JvmOverloads constructor(
         bodyPaint.color = body
         smallPaint.color = small
         signaturePaint.color = signature
+    }
+
+    private fun drawStrokeRect(canvas: Canvas, rect: RectF, color: Int, strokeWidth: Float) {
+        val previousStyle = rulePaint.style
+        rulePaint.style = Paint.Style.STROKE
+        rulePaint.color = color
+        rulePaint.strokeWidth = strokeWidth
+        canvas.drawRect(rect, rulePaint)
+        rulePaint.style = previousStyle
+    }
+
+    private fun blendColors(foreground: Int, background: Int, amount: Float): Int {
+        val ratio = amount.coerceIn(0f, 1f)
+        val inverse = 1f - ratio
+        return Color.rgb(
+            (Color.red(foreground) * ratio + Color.red(background) * inverse).roundToInt(),
+            (Color.green(foreground) * ratio + Color.green(background) * inverse).roundToInt(),
+            (Color.blue(foreground) * ratio + Color.blue(background) * inverse).roundToInt(),
+        )
+    }
+
+    private fun withAlpha(color: Int, alpha: Int): Int {
+        return Color.argb(alpha.coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
     }
 
     private fun cardRatio(): Float {

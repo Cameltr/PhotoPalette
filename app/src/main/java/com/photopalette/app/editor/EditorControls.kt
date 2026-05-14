@@ -1,6 +1,5 @@
 package com.photopalette.app.editor
 
-import android.app.Activity
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -12,64 +11,64 @@ import com.photopalette.app.settings.EditorState
 import com.photopalette.app.template.PaletteCardView
 
 internal class EditorControls(
-    private val activity: Activity,
+    root: View,
     private val state: EditorState,
     private val listener: Listener,
 ) {
-    private val titleInput: EditText = activity.findViewById(R.id.titleInput)
-    private val placeInput: EditText = activity.findViewById(R.id.placeInput)
-    private val dateInput: EditText = activity.findViewById(R.id.dateInput)
-    private val cameraInput: EditText = activity.findViewById(R.id.cameraInput)
-    private val lensInput: EditText = activity.findViewById(R.id.lensInput)
-    private val focalLengthInput: EditText = activity.findViewById(R.id.focalLengthInput)
-    private val apertureInput: EditText = activity.findViewById(R.id.apertureInput)
-    private val shutterInput: EditText = activity.findViewById(R.id.shutterInput)
-    private val isoInput: EditText = activity.findViewById(R.id.isoInput)
-    private val signatureInput: EditText = activity.findViewById(R.id.signatureInput)
-    val metadataView: TextView = activity.findViewById(R.id.metadataView)
-    private val consolePanel: LinearLayout = activity.findViewById(R.id.consolePanel)
-    private val subOptionPanel: LinearLayout = activity.findViewById(R.id.subOptionPanel)
-    private val optionTabRow: LinearLayout = activity.findViewById(R.id.optionTabRow)
-    private val controlTitle: TextView = activity.findViewById(R.id.controlTitle)
+    private val titleInput: EditText = root.findViewById(R.id.titleInput)
+    private val placeInput: EditText = root.findViewById(R.id.placeInput)
+    private val dateInput: EditText = root.findViewById(R.id.dateInput)
+    private val cameraInput: EditText = root.findViewById(R.id.cameraInput)
+    private val lensInput: EditText = root.findViewById(R.id.lensInput)
+    private val focalLengthInput: EditText = root.findViewById(R.id.focalLengthInput)
+    private val apertureInput: EditText = root.findViewById(R.id.apertureInput)
+    private val shutterInput: EditText = root.findViewById(R.id.shutterInput)
+    private val isoInput: EditText = root.findViewById(R.id.isoInput)
+    private val signatureInput: EditText = root.findViewById(R.id.signatureInput)
+    val metadataView: TextView = root.findViewById(R.id.metadataView)
+    private val consolePanel: LinearLayout = root.findViewById(R.id.consolePanel)
+    private val subOptionPanel: LinearLayout = root.findViewById(R.id.subOptionPanel)
+    private val optionTabRow: LinearLayout = root.findViewById(R.id.optionTabRow)
+    private val controlTitle: TextView = root.findViewById(R.id.controlTitle)
 
-    val exportButton: Button = activity.findViewById(R.id.exportButton)
-    val reExtractPaletteButton: Button = activity.findViewById(R.id.reExtractPaletteButton)
+    val exportButton: Button = root.findViewById(R.id.exportButton)
+    val reExtractPaletteButton: Button = root.findViewById(R.id.reExtractPaletteButton)
 
-    private val minimalTemplateButton: TextView = activity.findViewById(R.id.minimalTemplateButton)
-    private val magazineTemplateButton: TextView = activity.findViewById(R.id.magazineTemplateButton)
-    private val cityTemplateButton: TextView = activity.findViewById(R.id.cityTemplateButton)
-    private val exhibitionTemplateButton: TextView = activity.findViewById(R.id.exhibitionTemplateButton)
-    private val originalRatioButton: TextView = activity.findViewById(R.id.originalRatioButton)
-    private val ratio45Button: TextView = activity.findViewById(R.id.ratio45Button)
-    private val ratio34Button: TextView = activity.findViewById(R.id.ratio34Button)
-    private val ratio11Button: TextView = activity.findViewById(R.id.ratio11Button)
-    private val ratio916Button: TextView = activity.findViewById(R.id.ratio916Button)
-    private val displayExposureButton: TextView = activity.findViewById(R.id.displayExposureButton)
-    private val displayLensButton: TextView = activity.findViewById(R.id.displayLensButton)
-    private val displayCameraButton: TextView = activity.findViewById(R.id.displayCameraButton)
-    private val displayHexButton: TextView = activity.findViewById(R.id.displayHexButton)
-    private val paletteCount3Button: TextView = activity.findViewById(R.id.paletteCount3Button)
-    private val paletteCount5Button: TextView = activity.findViewById(R.id.paletteCount5Button)
-    private val paletteCount7Button: TextView = activity.findViewById(R.id.paletteCount7Button)
-    private val paletteCount9Button: TextView = activity.findViewById(R.id.paletteCount9Button)
-    private val exportJpegButton: TextView = activity.findViewById(R.id.exportJpegButton)
-    private val exportPngButton: TextView = activity.findViewById(R.id.exportPngButton)
-    private val exportQualityStandardButton: TextView = activity.findViewById(R.id.exportQualityStandardButton)
-    private val exportQualityHighButton: TextView = activity.findViewById(R.id.exportQualityHighButton)
-    private val exportQualityOriginalButton: TextView = activity.findViewById(R.id.exportQualityOriginalButton)
-    private val tabTemplateButton: TextView = activity.findViewById(R.id.tabTemplateButton)
-    private val tabRatioButton: TextView = activity.findViewById(R.id.tabRatioButton)
-    private val tabDisplayButton: TextView = activity.findViewById(R.id.tabDisplayButton)
-    private val tabInfoButton: TextView = activity.findViewById(R.id.tabInfoButton)
-    private val tabExportButton: TextView = activity.findViewById(R.id.tabExportButton)
+    private val minimalTemplateButton: TextView = root.findViewById(R.id.minimalTemplateButton)
+    private val magazineTemplateButton: TextView = root.findViewById(R.id.magazineTemplateButton)
+    private val cityTemplateButton: TextView = root.findViewById(R.id.cityTemplateButton)
+    private val exhibitionTemplateButton: TextView = root.findViewById(R.id.exhibitionTemplateButton)
+    private val originalRatioButton: TextView = root.findViewById(R.id.originalRatioButton)
+    private val ratio45Button: TextView = root.findViewById(R.id.ratio45Button)
+    private val ratio34Button: TextView = root.findViewById(R.id.ratio34Button)
+    private val ratio11Button: TextView = root.findViewById(R.id.ratio11Button)
+    private val ratio916Button: TextView = root.findViewById(R.id.ratio916Button)
+    private val displayExposureButton: TextView = root.findViewById(R.id.displayExposureButton)
+    private val displayLensButton: TextView = root.findViewById(R.id.displayLensButton)
+    private val displayCameraButton: TextView = root.findViewById(R.id.displayCameraButton)
+    private val displayHexButton: TextView = root.findViewById(R.id.displayHexButton)
+    private val paletteCount3Button: TextView = root.findViewById(R.id.paletteCount3Button)
+    private val paletteCount5Button: TextView = root.findViewById(R.id.paletteCount5Button)
+    private val paletteCount7Button: TextView = root.findViewById(R.id.paletteCount7Button)
+    private val paletteCount9Button: TextView = root.findViewById(R.id.paletteCount9Button)
+    private val exportJpegButton: TextView = root.findViewById(R.id.exportJpegButton)
+    private val exportPngButton: TextView = root.findViewById(R.id.exportPngButton)
+    private val exportQualityStandardButton: TextView = root.findViewById(R.id.exportQualityStandardButton)
+    private val exportQualityHighButton: TextView = root.findViewById(R.id.exportQualityHighButton)
+    private val exportQualityOriginalButton: TextView = root.findViewById(R.id.exportQualityOriginalButton)
+    private val tabTemplateButton: TextView = root.findViewById(R.id.tabTemplateButton)
+    private val tabRatioButton: TextView = root.findViewById(R.id.tabRatioButton)
+    private val tabDisplayButton: TextView = root.findViewById(R.id.tabDisplayButton)
+    private val tabInfoButton: TextView = root.findViewById(R.id.tabInfoButton)
+    private val tabExportButton: TextView = root.findViewById(R.id.tabExportButton)
 
-    private val templateRow: LinearLayout = activity.findViewById(R.id.templateRow)
-    private val ratioRow: LinearLayout = activity.findViewById(R.id.ratioRow)
-    private val displayRow: LinearLayout = activity.findViewById(R.id.displayRow)
-    private val paletteCountRow: LinearLayout = activity.findViewById(R.id.paletteCountRow)
-    private val infoRow: LinearLayout = activity.findViewById(R.id.infoRow)
-    private val exportRow: LinearLayout = activity.findViewById(R.id.exportRow)
-    private val exportQualityRow: LinearLayout = activity.findViewById(R.id.exportQualityRow)
+    private val templateRow: LinearLayout = root.findViewById(R.id.templateRow)
+    private val ratioRow: LinearLayout = root.findViewById(R.id.ratioRow)
+    private val displayRow: LinearLayout = root.findViewById(R.id.displayRow)
+    private val paletteCountRow: LinearLayout = root.findViewById(R.id.paletteCountRow)
+    private val infoRow: LinearLayout = root.findViewById(R.id.infoRow)
+    private val exportRow: LinearLayout = root.findViewById(R.id.exportRow)
+    private val exportQualityRow: LinearLayout = root.findViewById(R.id.exportQualityRow)
     private val tabButtons = listOf(tabTemplateButton, tabRatioButton, tabDisplayButton, tabInfoButton, tabExportButton)
 
     fun bind() {
@@ -240,7 +239,8 @@ internal class EditorControls(
         view.setBackgroundResource(
             when {
                 selected && isTab -> R.drawable.bg_tab_selected
-                selected -> R.drawable.bg_option_chip
+                selected && state.nightMode -> R.drawable.bg_option_chip
+                selected -> R.drawable.bg_option_chip_day
                 isTab -> android.R.color.transparent
                 else -> android.R.color.transparent
             },

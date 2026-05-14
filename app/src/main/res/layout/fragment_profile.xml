@@ -1,0 +1,218 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/profilePanel"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_home"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/profileContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="112dp">
+
+        <TextView
+            android:id="@+id/profileTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="我的默认设置"
+            android:textColor="#F2F7F9"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/profileSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="3dp"
+            android:text="这些配置会自动用于下一张导入的照片"
+            android:textColor="#8CA0A8"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_profile_section"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="个人签名"
+                android:textColor="#DDE9ED"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/profileSignatureInput"
+                style="@style/PhotoPaletteInput"
+                android:layout_marginTop="10dp"
+                android:hint="输入默认签名" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_profile_section"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="默认模板"
+                android:textColor="#DDE9ED"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                style="@style/PhotoPaletteControlRow"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:id="@+id/profileTemplateMinimal"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="极简" />
+
+                <TextView
+                    android:id="@+id/profileTemplateMagazine"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="影展" />
+
+                <TextView
+                    android:id="@+id/profileTemplateCity"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="城市" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_profile_section"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="默认比例"
+                android:textColor="#DDE9ED"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                style="@style/PhotoPaletteControlRow"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:id="@+id/profileRatio45"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="4:5" />
+
+                <TextView
+                    android:id="@+id/profileRatio34"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="3:4" />
+
+                <TextView
+                    android:id="@+id/profileRatio11"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="1:1" />
+
+                <TextView
+                    android:id="@+id/profileRatio916"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="9:16" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_profile_section"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="默认显示"
+                android:textColor="#DDE9ED"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                style="@style/PhotoPaletteControlRow"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:id="@+id/profileShowExif"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="参数" />
+
+                <TextView
+                    android:id="@+id/profileShowHex"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="HEX" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_profile_section"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="默认导出质量"
+                android:textColor="#DDE9ED"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                style="@style/PhotoPaletteControlRow"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:id="@+id/profileQualityStandard"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="标准" />
+
+                <TextView
+                    android:id="@+id/profileQualityHigh"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="高清" />
+
+                <TextView
+                    android:id="@+id/profileQualityOriginal"
+                    style="@style/PhotoPaletteTextOption"
+                    android:text="原图优先" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/profilePrivacyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:lineSpacingExtra="3dp"
+            android:text="照片、EXIF 与导出配置都仅保存在本机。"
+            android:textColor="#6F8189"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

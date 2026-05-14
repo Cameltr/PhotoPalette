@@ -1,30 +1,31 @@
 package com.photopalette.app.settings
 
-import android.app.Activity
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.View
 import android.widget.EditText
 import android.widget.TextView
 import com.photopalette.app.R
 import com.photopalette.app.template.PaletteCardView
 
 internal class ProfileControls(
-    private val activity: Activity,
+    root: View,
     private val state: EditorState,
 ) {
-    private val signatureInput: EditText = activity.findViewById(R.id.profileSignatureInput)
-    private val templateMinimal: TextView = activity.findViewById(R.id.profileTemplateMinimal)
-    private val templateMagazine: TextView = activity.findViewById(R.id.profileTemplateMagazine)
-    private val templateCity: TextView = activity.findViewById(R.id.profileTemplateCity)
-    private val ratio45: TextView = activity.findViewById(R.id.profileRatio45)
-    private val ratio34: TextView = activity.findViewById(R.id.profileRatio34)
-    private val ratio11: TextView = activity.findViewById(R.id.profileRatio11)
-    private val ratio916: TextView = activity.findViewById(R.id.profileRatio916)
-    private val showExif: TextView = activity.findViewById(R.id.profileShowExif)
-    private val showHex: TextView = activity.findViewById(R.id.profileShowHex)
-    private val qualityStandard: TextView = activity.findViewById(R.id.profileQualityStandard)
-    private val qualityHigh: TextView = activity.findViewById(R.id.profileQualityHigh)
-    private val qualityOriginal: TextView = activity.findViewById(R.id.profileQualityOriginal)
+    private val signatureInput: EditText = root.findViewById(R.id.profileSignatureInput)
+    private val templateMinimal: TextView = root.findViewById(R.id.profileTemplateMinimal)
+    private val templateMagazine: TextView = root.findViewById(R.id.profileTemplateMagazine)
+    private val templateCity: TextView = root.findViewById(R.id.profileTemplateCity)
+    private val ratio45: TextView = root.findViewById(R.id.profileRatio45)
+    private val ratio34: TextView = root.findViewById(R.id.profileRatio34)
+    private val ratio11: TextView = root.findViewById(R.id.profileRatio11)
+    private val ratio916: TextView = root.findViewById(R.id.profileRatio916)
+    private val showExif: TextView = root.findViewById(R.id.profileShowExif)
+    private val showHex: TextView = root.findViewById(R.id.profileShowHex)
+    private val qualityStandard: TextView = root.findViewById(R.id.profileQualityStandard)
+    private val qualityHigh: TextView = root.findViewById(R.id.profileQualityHigh)
+    private val qualityOriginal: TextView = root.findViewById(R.id.profileQualityOriginal)
+    private var nightMode: Boolean = true
 
     fun bind() {
         signatureInput.setText(state.savedSignature())
@@ -54,6 +55,7 @@ internal class ProfileControls(
     }
 
     fun applyTheme(nightMode: Boolean) {
+        this.nightMode = nightMode
         val inputBackground = if (nightMode) R.drawable.bg_input else R.drawable.bg_input_day
         signatureInput.setBackgroundResource(inputBackground)
         signatureInput.setTextColor(if (nightMode) 0xFFEAF2F6.toInt() else 0xFF152025.toInt())
@@ -77,7 +79,10 @@ internal class ProfileControls(
     }
 
     private fun setOption(view: TextView, selected: Boolean) {
-        view.setTextColor(if (selected) 0xFF56DDFC.toInt() else 0xFFA9BAC1.toInt())
-        view.setBackgroundResource(if (selected) R.drawable.bg_option_chip else android.R.color.transparent)
+        val activeColor = if (nightMode) 0xFF56DDFC.toInt() else 0xFF13798A.toInt()
+        val inactiveColor = if (nightMode) 0xFFA9BAC1.toInt() else 0xFF51626A.toInt()
+        val selectedBackground = if (nightMode) R.drawable.bg_option_chip else R.drawable.bg_option_chip_day
+        view.setTextColor(if (selected) activeColor else inactiveColor)
+        view.setBackgroundResource(if (selected) selectedBackground else android.R.color.transparent)
     }
 }

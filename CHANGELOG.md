@@ -8,6 +8,14 @@
 
 > 工作区改动（尚未单独成 commit，本日通过单次提交合入）
 
+- 架构解耦：将底部 Tab 切换从 `MainActivity` 拆分为 `HomeFragment`、`EditorFragment`、`ProfileFragment`，并新增 `BottomNavController`、`ImageSelectionController`、`ThemedScreen` 等原子化控制器，降低 Activity 逻辑负担。
+- 布局拆分：新增 `fragment_home.xml`、`fragment_editor.xml`、`fragment_profile.xml`，`activity_main.xml` 改为 Fragment 容器 + 底部导航承载层。
+- 首页与编辑页 UI 调整：引入 ConstraintLayout 依赖，修复首页无法向下滑动的问题，压缩底部 navigation bar 占比，重做底部图标、中心新增按钮、编辑页顶部空间和状态栏衔接。
+- 日夜模式修复：统一系统栏、底部导航、最近作品卡片、选项 Chip、个人页控件的日夜主题颜色，补充 `bg_nav_item_selected_day.xml`、`bg_recent_card_day.xml` 等浅色态资源。
+- 手势返回修复：编辑页或个人页触发返回时先回到首页，只有在首页返回才退出 App。
+- 模板趋势调研：新增 `docs/product/photo-template-trend-research-2026.md` 与 `docs/product/template-research/` 图片示例，沉淀抖音、小红书流行照片边框和海报模板的设计分析。
+- 三套模板升级：`PaletteCardView` 中 Minimal 升级为高级展览边框，Magazine 升级为色彩杂志海报，City 升级为旅行手账拼贴；优化文字间距、图文层级、色票轨道、标签、胶带和元数据排版。
+- 复用能力补充：新增 `.agents/skills/refactor-decoupling/SKILL.md`，用于后续重构、模块化和解耦类任务。
 - 卡片预览支持点击色票一键复制 HEX：在 `PaletteCardView` 加入触摸命中识别，并在主页面通过 `ClipboardManager` 写入剪贴板，附带触觉反馈和 Toast 提示。
 - 信息标签长按一键重置 EXIF：避免新增按钮，改在 `metadataView` 上长按重新读取原图 EXIF 并刷新元数据 UI。
 - 导出按钮加入加载态与触觉反馈：导出过程中按钮文案切换为"导出中..."并禁用，导出成功后触发 `HapticFeedbackConstants.CONFIRM`，避免重复点击。
